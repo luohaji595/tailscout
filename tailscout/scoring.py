@@ -1,0 +1,161 @@
+"""Transparent, rule-based scoring + risk flags.
+
+Every point is explainable: the score is the sum of four components, each
+with a published maximum, and every risk flag carries a plain-English
+reason. Safety first: a candidate with ANY risk flag is capped at
+FLAG_SCORE_CAP no matter how exciting its raw numbers look — the brief
+must always be able to say *why* something exciting is not a top pick.
+"""
+
+from __future__ import annotations
+
+import math
+
+FLAG_SCORE_CAP = 59
+
+# Component maxima (sum = 100)
+MAX_MOMENTUM = 30
+MAX_VOLUME = 25
+MAX_LIQUIDITY = 25
+MAX_AGE = 20
+
+# Risk thresholds
+THIN_LIQUIDITY_USD = 100_000
+OVERHEATED_H24 = 500.0  # percent
+CRASH_H24 = -50.0  # percent
+HIGH_CHURN_RATIO = 10.0  # 24h volume / liquidity
+BRAND_NEW_HOURS = 24.0
+
+
+def _clamp(x: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, x))
+
+
+def _momentum_points(c) -> float:
+    """Momentum from h1 + h24 change, each hard-capped so a +1600% meme
+    spike cannot max the score on momentum alone."""
+    pts = 0.0
+    if c.change_h24 is not None:
+        pts += _clamp(c.change_h24, -50.0, 100.0) / 100.0 * 20.0
+    if c.change_h1 is not None:
+        pts += _clamp(c.change_h1, -20.0, 20.0) / 20.0 * 10.0
+    return _clamp(pts, 0.0, float(MAX_MOMENTUM))
+
+
+def _volume_points(c) -> float:
+    """Volume strength = 24h volume relative to the asset's own depth.
+    A pool trading several times its liquidity in a day is genuinely
+    active. Market coins are judged by turnover (volume / market cap):
+    a giant trading 0.1% of its cap is background noise, not signal —
+    using absolute volume here would pin every mega-cap at full marks."""
+    ratio = c.vol_liq_ratio
+    if ratio is not None:
+        return MAX_VOLUME * _clamp(ratio / 2.0, 0.0, 1.0)
+    if c.volume_h24 is None:
+        return 0.0
+    if c.market_cap_usd:
+        turnover = c.volume_h24 / c.market_cap_usd
+        return MAX_VOLUME * _clamp(turnover / 1.0, 0.0, 1.0)
+    return MAX_VOLUME * _clamp((math.log10(max(c.volume_h24, 1)) - 4) / 4, 0, 1)
+
+
+def _liquidity_points(c) -> float:
+    """Depth on a log scale. Pools: reserve $10k -> 0, $10M -> full marks.
+    Market coins: market cap $100k -> 0, $1B -> full marks (a stricter
+    scale, since cap overstates tradable depth)."""
+    depth = c.depth_usd
+    if depth is None or depth <= 0:
+        return 0.0
+    if c.source == "market":
+        return MAX_LIQUIDITY * _clamp((math.log10(depth) - 5) / 4, 0.0, 1.0)
+    return MAX_LIQUIDITY * _clamp((math.log10(depth) - 4) / 3, 0.0, 1.0)
+
+
+def _age_points(c) -> float:
+    """Pool age sweet spot: brand-new pools are the riskiest; a pool that
+    has survived a few days has at least passed the first rug window."""
+    age = c.age_hours
+    if age is None:
+        return 12.0  # established market coin: neutral
+    if age < 1:
+        return 4.0
+    if age < 24:
+        return 10.0
+    if age < 24 * 7:
+        return 20.0
+    if age < 24 * 30:
+        return 16.0
+    return 12.0
+
+
+def risk_flags(c) -> list[tuple[str, str]]:
+    flags: list[tuple[str, str]] = []
+    if c.liquidity_usd is not None and c.liquidity_usd < THIN_LIQUIDITY_USD:
+        flags.append((
+            "THIN_LIQUIDITY",
+            f"only ${c.liquidity_usd:,.0f} of liquidity — even a modest sell "
+            "can move the price violently or fail to exit",
+        ))
+    if c.change_h24 is not None and c.change_h24 > OVERHEATED_H24:
+        flags.append((
+            "OVERHEATED",
+            f"up {c.change_h24:+,.0f}% in 24h — parabolic moves like this "
+            "usually retrace hard; late entries fund early exits",
+        ))
+    if c.change_h24 is not None and c.change_h24 < CRASH_H24:
+        flags.append((
+            "CRASH",
+            f"down {c.change_h24:+,.0f}% in 24h — falling-knife territory; "
+            "something may be broken, exploited, or abandoned",
+        ))
+    ratio = c.vol_liq_ratio
+    if ratio is not None and ratio > HIGH_CHURN_RATIO:
+        flags.append((
+            "HIGH_CHURN",
+            f"24h volume is {ratio:.0f}x the pool's liquidity — churn this "
+            "extreme often means wash trading or a crowd rushing the exit",
+        ))
+    age = c.age_hours
+    if age is not None and age < BRAND_NEW_HOURS:
+        flags.append((
+            "BRAND_NEW",
+            f"pool is only {age:.1f}h old — no track record; new pools are "
+            "where most rug pulls happen",
+        ))
+    return flags
+
+
+def score_candidate(c) -> "object":
+    """Attach score, component breakdown, flags and reasons to `c`."""
+    parts = {
+        "momentum": round(_momentum_points(c)),
+        "volume": round(_volume_points(c)),
+        "liquidity": round(_liquidity_points(c)),
+        "age": round(_age_points(c)),
+    }
+    raw = sum(parts.values())
+    c.flags = risk_flags(c)
+    c.breakdown = parts
+    c.score = min(raw, FLAG_SCORE_CAP) if c.flags else raw
+
+    reasons = []
+    if c.change_h24 is not None:
+        reasons.append(f"24h move {c.change_h24:+.1f}% (momentum {parts['momentum']}/{MAX_MOMENTUM})")
+    if c.vol_liq_ratio is not None:
+        reasons.append(f"volume/liquidity {c.vol_liq_ratio:.1f}x (volume {parts['volume']}/{MAX_VOLUME})")
+    elif c.volume_h24 is not None:
+        reasons.append(f"24h volume ${c.volume_h24:,.0f} (volume {parts['volume']}/{MAX_VOLUME})")
+    if c.depth_usd is not None:
+        reasons.append(f"depth ${c.depth_usd:,.0f} (liquidity {parts['liquidity']}/{MAX_LIQUIDITY})")
+    if c.age_hours is not None:
+        reasons.append(f"pool age {c.age_hours:.0f}h (age {parts['age']}/{MAX_AGE})")
+    if c.flags:
+        reasons.append(f"score capped at {FLAG_SCORE_CAP}: {', '.join(code for code, _ in c.flags)}")
+    c.reasons = reasons
+    return c
+
+
+def score_all(candidates) -> list:
+    for c in candidates:
+        score_candidate(c)
+    return sorted(candidates, key=lambda c: c.score, reverse=True)

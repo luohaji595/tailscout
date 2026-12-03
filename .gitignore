@@ -1,0 +1,14 @@
+# Secrets — never commit the API key
+.env
+
+# Runtime state (per-machine memory of the agent)
+state.json
+ALERTS.md
+
+# Python
+__pycache__/
+*.pyc
+
+# Generated briefs are kept except the committed sample
+briefs/brief-*.md
+!briefs/sample-brief.md
