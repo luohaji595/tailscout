@@ -25,6 +25,16 @@ OVERHEATED_H24 = 500.0  # percent
 CRASH_H24 = -50.0  # percent
 HIGH_CHURN_RATIO = 10.0  # 24h volume / liquidity
 BRAND_NEW_HOURS = 24.0
+# v2 deepened-engine thresholds
+DIVERGENCE_SPIKE_H1 = 25.0  # h1 gain (%) while the day is flat -> late spike
+DIVERGENCE_FLAT_H24 = 5.0  # |h24| at or below this counts as "flat day"
+DIVERGENCE_ROLLOVER_H1 = -20.0  # h1 drop (%) while the day is still up
+DIVERGENCE_UP_H24 = 20.0  # h24 gain (%) that makes an h1 drop a rollover
+HOURLY_CHURN_RATIO = 1.0  # 1h volume exceeding the ENTIRE pool liquidity
+SELL_PRESSURE_SHARE = 0.65  # sells as a share of h24 transactions
+SELL_PRESSURE_MIN_TX = 100  # below this, the share is noise
+TX_FRENZY_AGE_HOURS = 2.0  # pool younger than this...
+TX_FRENZY_MIN_TX = 3000  # ...with at least this many h24 transactions
 
 
 def _clamp(x: float, lo: float, hi: float) -> float:
@@ -115,7 +125,52 @@ def risk_flags(c) -> list[tuple[str, str]]:
             f"24h volume is {ratio:.0f}x the pool's liquidity — churn this "
             "extreme often means wash trading or a crowd rushing the exit",
         ))
+    # --- v2 deepened flags: multi-window behaviour, all from fields the
+    # API already returns. Each threshold is published above and the
+    # reason states the exact numbers that triggered it. ---
+    if c.change_h1 is not None and c.change_h24 is not None:
+        if c.change_h1 >= DIVERGENCE_SPIKE_H1 and abs(c.change_h24) <= DIVERGENCE_FLAT_H24:
+            flags.append((
+                "MOMENTUM_DIVERGENCE",
+                f"up {c.change_h1:+.0f}% in the last hour but only "
+                f"{c.change_h24:+.0f}% over 24h — a sudden spike on a flat "
+                "day is usually a manufactured pump, not a trend",
+            ))
+        elif c.change_h1 <= DIVERGENCE_ROLLOVER_H1 and c.change_h24 >= DIVERGENCE_UP_H24:
+            flags.append((
+                "MOMENTUM_DIVERGENCE",
+                f"down {c.change_h1:+.0f}% in the last hour despite being "
+                f"up {c.change_h24:+.0f}% over 24h — momentum is rolling "
+                "over; the day's buyers are becoming the exit liquidity",
+            ))
+    if c.volume_h1 is not None and c.liquidity_usd:
+        hourly = c.volume_h1 / c.liquidity_usd
+        if hourly > HOURLY_CHURN_RATIO:
+            flags.append((
+                "HOURLY_CHURN",
+                f"the last hour alone traded {hourly:.1f}x the pool's "
+                f"entire liquidity (${c.volume_h1:,.0f} vs "
+                f"${c.liquidity_usd:,.0f}) — turnover this violent is "
+                "bot/wash territory, and real exits get crushed",
+            ))
+    share = c.sell_share_h24
+    if share is not None and c.tx_h24 is not None \
+            and c.tx_h24 >= SELL_PRESSURE_MIN_TX and share >= SELL_PRESSURE_SHARE:
+        flags.append((
+            "SELL_PRESSURE",
+            f"sells are {share:.0%} of {c.tx_h24:,} transactions in 24h "
+            "— the crowd is distributing, not accumulating; buying here "
+            "means catching someone else's exit",
+        ))
     age = c.age_hours
+    if age is not None and age < TX_FRENZY_AGE_HOURS \
+            and c.tx_h24 is not None and c.tx_h24 >= TX_FRENZY_MIN_TX:
+        flags.append((
+            "TX_FRENZY",
+            f"{c.tx_h24:,} transactions in a pool only {age:.1f}h old — "
+            "transaction frenzy at this age is almost always bot-driven; "
+            "organic demand does not look like this",
+        ))
     if age is not None and age < BRAND_NEW_HOURS:
         flags.append((
             "BRAND_NEW",

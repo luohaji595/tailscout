@@ -40,13 +40,19 @@ class Candidate:
     source: str  # "trending_pool" | "new_pool" | "market"
     address: str | None = None  # pool address (pools) or None (markets)
     token_address: str | None = None
+    coin_id: str | None = None  # CoinGecko coin id (markets only)
     price_usd: float | None = None
     change_h1: float | None = None  # percent
+    change_h6: float | None = None  # percent
     change_h24: float | None = None  # percent
+    volume_h1: float | None = None  # USD
+    volume_h6: float | None = None  # USD
     volume_h24: float | None = None  # USD
     liquidity_usd: float | None = None  # pool reserve (pools only)
     market_cap_usd: float | None = None  # markets only
     created_at: datetime | None = None  # pool creation (pools only)
+    buys_h1: int | None = None
+    sells_h1: int | None = None
     buys_h24: int | None = None
     sells_h24: int | None = None
     score: int = 0
@@ -57,7 +63,20 @@ class Candidate:
     @property
     def key(self) -> str:
         """Stable identity for dedupe/state: pool address beats name."""
-        return self.address or self.token_address or self.name
+        return self.address or self.token_address or self.coin_id or self.name
+
+    @property
+    def tx_h24(self) -> int | None:
+        if self.buys_h24 is None and self.sells_h24 is None:
+            return None
+        return (self.buys_h24 or 0) + (self.sells_h24 or 0)
+
+    @property
+    def sell_share_h24(self) -> float | None:
+        tx = self.tx_h24
+        if not tx:
+            return None
+        return (self.sells_h24 or 0) / tx
 
     @property
     def age_hours(self) -> float | None:
@@ -84,7 +103,9 @@ def pool_to_candidate(item: dict, source: str) -> Candidate | None:
         return None
     pcp = attrs.get("price_change_percentage") or {}
     vol = attrs.get("volume_usd") or {}
-    tx = (attrs.get("transactions") or {}).get("h24") or {}
+    txs = attrs.get("transactions") or {}
+    tx_h24 = txs.get("h24") or {}
+    tx_h1 = txs.get("h1") or {}
     rels = item.get("relationships") or {}
     base_token = ((rels.get("base_token") or {}).get("data") or {}).get("id", "")
     # relationship ids look like "solana_<token address>"
@@ -96,12 +117,17 @@ def pool_to_candidate(item: dict, source: str) -> Candidate | None:
         token_address=token_address,
         price_usd=_f(attrs.get("base_token_price_usd")),
         change_h1=_f(pcp.get("h1")),
+        change_h6=_f(pcp.get("h6")),
         change_h24=_f(pcp.get("h24")),
+        volume_h1=_f(vol.get("h1")),
+        volume_h6=_f(vol.get("h6")),
         volume_h24=_f(vol.get("h24")),
         liquidity_usd=_f(attrs.get("reserve_in_usd")),
         created_at=_parse_ts(attrs.get("pool_created_at")),
-        buys_h24=tx.get("buys"),
-        sells_h24=tx.get("sells"),
+        buys_h1=tx_h1.get("buys"),
+        sells_h1=tx_h1.get("sells"),
+        buys_h24=tx_h24.get("buys"),
+        sells_h24=tx_h24.get("sells"),
     )
 
 
@@ -119,6 +145,7 @@ def market_to_candidate(item: dict) -> Candidate | None:
     return Candidate(
         name=f"{name} ({symbol})" if symbol else name,
         source="market",
+        coin_id=item.get("id"),
         price_usd=_f(item.get("current_price")),
         change_h24=_f(item.get("price_change_percentage_24h")),
         volume_h24=_f(item.get("total_volume")),

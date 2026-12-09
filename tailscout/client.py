@@ -121,3 +121,49 @@ class CoinGeckoClient:
             return {"usd": sol.get("usd"), "change_24h": sol.get("usd_24h_change")}, None
         except CoinGeckoError as e:
             return {"usd": None, "change_24h": None}, str(e)
+
+    # -- re-pricing (report card) ------------------------------------------
+    # The report card re-prices old snapshot entries in batches so a full
+    # evaluation round costs a handful of requests, not one per pool.
+
+    def pools_multi(self, addresses: list[str]):
+        """Current data for up to 30 pools in ONE request.
+        Returns ({pool_address: base_token_price_usd}, error). Pools the
+        API no longer returns are simply absent from the dict — the
+        caller treats absence as 'vanished', never as a price."""
+        if not addresses:
+            return {}, None
+        joined = ",".join(addresses[:30])
+        try:
+            data = self.get(f"/onchain/networks/solana/pools/multi/{joined}")
+        except CoinGeckoError as e:
+            return {}, str(e)
+        out = {}
+        for item in data.get("data", []) or []:
+            attrs = item.get("attributes") or {}
+            addr = attrs.get("address")
+            price = attrs.get("base_token_price_usd")
+            if addr and price is not None:
+                try:
+                    out[addr] = float(price)
+                except (TypeError, ValueError):
+                    pass
+        return out, None
+
+    def simple_prices(self, coin_ids: list[str]):
+        """Current USD prices for many coins in ONE request.
+        Returns ({coin_id: price_usd}, error)."""
+        if not coin_ids:
+            return {}, None
+        try:
+            data = self.get(
+                "/simple/price",
+                {"ids": ",".join(coin_ids), "vs_currencies": "usd"},
+            )
+        except CoinGeckoError as e:
+            return {}, str(e)
+        out = {}
+        for cid, payload in (data or {}).items():
+            if isinstance(payload, dict) and payload.get("usd") is not None:
+                out[cid] = float(payload["usd"])
+        return out, None
