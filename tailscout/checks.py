@@ -20,8 +20,9 @@ unit-tested; neither is faked.
 Selection policy (published, cost-bounded): per scan we verify at
 most RPC_CHECK_LIMIT pool tokens — the highest-scored pool candidates
 first, then any flagged pool not already in that set. An RPC circuit
-breaker stops wasting time after the first transport failure of a
-scan. Everything degrades independently: a chain-data outage leaves
+breaker stops wasting time after consecutive transport-level failures
+(a missing mint is an answer, not a failure, and never trips it).
+Everything degrades independently: a chain-data outage leaves
 the market-based engine untouched and marks checks unavailable.
 """
 
@@ -82,15 +83,26 @@ def chain_flags(checks: dict) -> list[tuple[str, str]]:
     return flags
 
 
-def _authority_state(value) -> bool:
-    """CoinGecko token info reports authority as an address string or
-    null — and the caller only invokes this when the KEY IS PRESENT in
-    the payload, so: present address = active; explicit null (or empty)
-    = renounced. Absent keys never reach here and stay unknown."""
-    if isinstance(value, str):
-        return len(value) > 0
+def _authority_state(value) -> bool | None:
+    """CoinGecko token info reports authority state as a LITERAL string:
+    "no" = the authority has been renounced, "yes" = it is still held,
+    null = unknown (v4 fix — v3 assumed "address string or null" and so
+    read every "no" as an active authority, inverting the result for
+    most real tokens). Mapping: "no"/"false" -> False (renounced);
+    "yes"/"true" or any other non-empty string (an address) -> True
+    (active); None or empty -> None (unknown — never a flag, never an
+    all-clear)."""
     if value is None:
-        return False
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        v = value.strip().lower()
+        if not v:
+            return None
+        if v in ("no", "false"):
+            return False
+        return True  # "yes" / "true" / an address: the authority is held
     return bool(value)
 
 
@@ -190,24 +202,40 @@ def select_for_checks(ranked: list) -> list:
     return chosen
 
 
+TRANSPORT_FAILURE_LIMIT = 2  # consecutive transport failures trip the breaker
+
+
 def run_checks(client, ranked: list, mint_checks_fn=None) -> dict:
     """Verify the selected candidates in place (fills c.checks).
     Returns a small summary dict. Never raises. `mint_checks_fn` is
-    injectable so demo mode can replay recorded on-chain results."""
+    injectable so demo mode can replay recorded on-chain results.
+
+    Circuit breaker (v4): trips only after TRANSPORT_FAILURE_LIMIT
+    CONSECUTIVE transport-level failures (timeout / connection / RPC
+    transport error, marked transport_error=True by the RPC layer). A
+    mint that simply does not exist (value: null — MissingMint) is a
+    successful round trip with a negative answer: it resets the
+    counter and must never black out the rest of the scan (v3 tripped
+    the breaker on ANY error, so one missing mint killed every later
+    check)."""
     mint_checks_fn = mint_checks_fn or solana.get_mint_checks
     chosen = select_for_checks(ranked)
     cg_budget = CG_INFO_LIMIT
     verified = 0
-    rpc_dead = False  # circuit breaker: one transport failure per scan
-    for c in chosen:  # is enough — do not burn minutes on a dead RPC
+    rpc_dead = False
+    consec_transport = 0
+    for c in chosen:
         if rpc_dead:
             checks = {"errors": ["solana RPC unreachable this scan "
                                  "(circuit breaker)"]}
         else:
             checks = mint_checks_fn(c.token_address)
-            if checks.get("errors") and \
-                    checks.get("mint_authority_active") is None:
-                rpc_dead = True
+            if checks.get("transport_error"):
+                consec_transport += 1
+                if consec_transport >= TRANSPORT_FAILURE_LIMIT:
+                    rpc_dead = True
+            else:
+                consec_transport = 0
         if cg_budget > 0 and client is not None:
             _cg_token_extras(client, c.token_address, checks)
             cg_budget -= 1

@@ -6,8 +6,14 @@ of them identically:
 
   1. EXTERNAL notes — if the runtime dir contains `analyst_notes.json`
      (written by any external analyst process, e.g. a scheduled LLM
-     research run), those notes are used verbatim. The engine is
-     deliberately model-agnostic: analysis is an injectable input.
+     research run), those notes are used verbatim — but ONLY while
+     fresh: the file must carry a `generated_at` no more than 90
+     minutes older than the scan consuming it (v4 freshness guard;
+     the analyst cadence is 6h, so stale notes falling back to the
+     template is the expected, honest behaviour — v3 re-merged hours-
+     old notes next to a new scan's table and the two contradicted
+     each other). The engine is deliberately model-agnostic:
+     analysis is an injectable input.
   2. LLM tool-calling — when LLM_BASE_URL / LLM_API_KEY / LLM_MODEL
      are configured (OpenAI-compatible endpoint), an LLM reviews the
      engine's shortlist through the tool registry below
@@ -25,19 +31,26 @@ explicit human/agent decision, not an accident of configuration).
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import checks as checks_mod
+from . import scoring as scoring_mod
 from . import solana
 from .envload import load_dotenv
 
 MAX_TOOL_ROUNDS = 6
 LLM_TIMEOUT = 60
+
+# External analyst notes older than this (relative to the scan that
+# would merge them) are ignored wholesale — see module docstring.
+EXTERNAL_NOTES_MAX_AGE = timedelta(minutes=90)
+EXTERNAL_NOTES_MAX_SKEW = timedelta(minutes=5)  # clock skew tolerance
 
 MODE_EXTERNAL = "external analyst notes (analyst_notes.json)"
 MODE_LLM = "LLM tool-calling analysis"
@@ -102,16 +115,31 @@ def _tool_get_token_info(ctx: ToolContext, token_address: str) -> dict:
 
 
 def _tool_get_holders(ctx: ToolContext, token_address: str) -> dict:
+    """Holder concentration. The scan's own checks come first — the
+    CoinGecko top-10 share (cg_top10_share) is already there for most
+    checked candidates, and v3 ignored it, fired a redundant RPC call
+    and returned None as if nothing was known."""
     c = ctx.by_token.get(token_address)
-    if c is not None and c.checks and c.checks.get("top10_share") is not None:
-        return {"token_address": token_address,
-                "top10_share": c.checks.get("top10_share"),
-                "source": "Solana RPC getTokenLargestAccounts"}
+    if c is not None and c.checks:
+        if c.checks.get("top10_share") is not None:
+            return {"token_address": token_address,
+                    "top10_share": c.checks["top10_share"],
+                    "source": "Solana RPC getTokenLargestAccounts"}
+        if c.checks.get("cg_top10_share") is not None:
+            return {"token_address": token_address,
+                    "top10_share": c.checks["cg_top10_share"],
+                    "source": "CoinGecko token info "
+                              "holders.distribution_percentage.top_10"}
     checks = ctx.mint_checks(token_address)
-    return {"token_address": token_address,
-            "top10_share": checks.get("top10_share"),
-            "errors": checks.get("errors"),
-            "source": "Solana RPC getTokenLargestAccounts"}
+    out = {"token_address": token_address,
+           "top10_share": checks.get("top10_share"),
+           "errors": checks.get("errors"),
+           "source": "Solana RPC getTokenLargestAccounts"}
+    if out["top10_share"] is None:
+        out["note"] = ("holder concentration unavailable: neither the "
+                       "scan's checks nor a fresh RPC call produced a "
+                       "top-10 share")
+    return out
 
 
 def _tool_get_solana_checks(ctx: ToolContext, token_address: str) -> dict:
@@ -213,6 +241,25 @@ def _chat_completion(cfg: dict, messages: list, tools: list | None):
         return json.load(resp)
 
 
+def _content_text(content) -> str:
+    """Normalize a chat-completion `content` field to plain text.
+    OpenAI-compatible endpoints return either a string OR a list of
+    content parts ([{"type": "text", "text": ...}, ...]) — v3 called
+    .strip() on the raw value and crashed with AttributeError on the
+    list form, outside every guard."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict) and isinstance(part.get("text"), str):
+                parts.append(part["text"])
+        return "\n".join(parts)
+    return ""
+
+
 def run_llm_analysis(ctx: ToolContext, shortlist: list) -> list[dict] | None:
     """Tool-calling loop over the shortlist. Returns notes or None on
     ANY failure (caller degrades to the deterministic template)."""
@@ -248,14 +295,17 @@ def run_llm_analysis(ctx: ToolContext, shortlist: list) -> list[dict] | None:
             msg = (resp.get("choices") or [{}])[0].get("message") or {}
             calls = msg.get("tool_calls") or []
             if not calls:
-                text = (msg.get("content") or "").strip()
+                text = _content_text(msg.get("content")).strip()
                 if not text:
                     return None
-                return [{"name": c.name, "key": c.key,
-                         "text": _extract_paragraph(text, c.name),
+                paras = [_extract_paragraph(text, c.name) for c in shortlist]
+                if not any(paras):
+                    paras[0] = text  # unsplittable: first candidate only,
+                    # never the whole essay pasted onto every card (v3 bug)
+                return [{"name": c.name, "key": c.key, "text": para,
                          "citations": ["LLM tool-calling session; "
                                        "per-claim sources inline"]}
-                        for c in shortlist]
+                        for c, para in zip(shortlist, paras) if para]
             messages.append(msg)
             for call in calls:
                 fn = (call.get("function") or {})
@@ -272,17 +322,19 @@ def run_llm_analysis(ctx: ToolContext, shortlist: list) -> list[dict] | None:
         return None  # tool loop did not converge
     except (urllib.error.URLError, TimeoutError, ConnectionError,
             json.JSONDecodeError, KeyError, IndexError, TypeError,
-            ValueError):
+            ValueError, AttributeError, http.client.HTTPException):
         return None
 
 
 def _extract_paragraph(text: str, name: str) -> str:
-    """Best-effort: the paragraph mentioning this candidate, else the
-    whole text (honest fallback, the note still renders)."""
+    """Best-effort: the paragraph mentioning this candidate, or "" —
+    the caller decides the degradation (whole text to the FIRST
+    candidate only). v3 returned the whole text for every candidate,
+    duplicating the full essay onto every card."""
     for para in text.split("\n\n"):
         if name.split(" / ")[0].split(" (")[0] in para:
             return para.strip()
-    return text
+    return ""
 
 
 # -- deterministic template notes ------------------------------------------
@@ -308,15 +360,18 @@ def deterministic_notes(ranked: list, limit: int = 5) -> list[dict]:
                          f"{c.checks.get('mint_authority_active')}, freeze "
                          f"authority {c.checks.get('freeze_authority_active')}, "
                          f"top-10 share {c.checks.get('top10_share')}")
-            text += (" On-chain: mint authority "
-                     f"{'ACTIVE' if c.checks.get('mint_authority_active') else 'renounced/not detected'}, "
+            auth = c.checks.get('mint_authority_active')
+            auth_word = ("ACTIVE" if auth is True else
+                         "renounced" if auth is False else "unknown")
+            text += (f" On-chain: mint authority {auth_word}, "
                      f"top-10 holder share {c.checks.get('top10_share')}.")
         notes.append({"name": c.name, "key": c.key, "text": text,
                       "citations": cites})
     for c in flagged[: max(0, limit - len(notes))]:
         codes = ", ".join(code for code, _ in c.flags)
-        cap_txt = (f"capped at 59 (raw {c.raw_score})"
-                   if c.raw_score > 59 else f"scored {c.score}/100")
+        cap = scoring_mod.FLAG_SCORE_CAP
+        cap_txt = (f"capped at {cap} (raw {c.raw_score})"
+                   if c.raw_score > cap else f"scored {c.score}/100")
         text = (f"{c.name} is flagged ({codes}) and {cap_txt}: "
                 + ". ".join(reason.rstrip(".")
                             for _, reason in c.flags[:2]) + ".")
@@ -337,7 +392,30 @@ def agent_notes_path(rt: Path) -> Path:
     return rt / "agent-notes.json"
 
 
-def _load_external(rt: Path) -> list[dict] | None:
+def _parse_iso(value) -> datetime | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:  # naive timestamps are read as UTC
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _load_external(rt: Path, now: datetime | None = None) -> dict | None:
+    """Load external analyst notes WITH the v4 freshness guard.
+
+    Returns {"notes": [...], "generated_at": ..., "scan_id": ...} or
+    None. A file without a parseable `generated_at`, or one older than
+    EXTERNAL_NOTES_MAX_AGE relative to `now` (the consuming scan's
+    start), is ignored wholesale — the caller falls back to the next
+    tier. The analyst pass runs every 6h and the scan every 30 min,
+    so most scans honestly run on template notes; merging hours-old
+    verdicts next to a fresh table made the two contradict each
+    other on the same page (the v3 defect this guards)."""
+    now = now or datetime.now(timezone.utc)
     path = external_notes_path(rt)
     if not path.exists():
         return None
@@ -345,7 +423,15 @@ def _load_external(rt: Path) -> list[dict] | None:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return None
-    notes = raw.get("notes") if isinstance(raw, dict) else raw
+    if not isinstance(raw, dict):
+        return None  # no envelope -> no timestamp -> cannot verify freshness
+    generated = _parse_iso(raw.get("generated_at"))
+    if generated is None:
+        return None
+    age = now - generated
+    if age > EXTERNAL_NOTES_MAX_AGE or age < -EXTERNAL_NOTES_MAX_SKEW:
+        return None  # stale (or implausibly future-dated): ignore
+    notes = raw.get("notes")
     if not isinstance(notes, list):
         return None
     out = []
@@ -354,28 +440,35 @@ def _load_external(rt: Path) -> list[dict] | None:
             out.append({"name": n.get("name", "—"), "key": n.get("key", ""),
                         "text": str(n["text"]),
                         "citations": [str(x) for x in (n.get("citations") or [])]})
-    return out or None
+    if not out:
+        return None
+    return {"notes": out, "generated_at": raw.get("generated_at"),
+            "scan_id": raw.get("scan_id")}
 
 
 def build_notes(ranked: list, rt: Path, client=None,
-                use_llm: bool = True) -> dict:
+                use_llm: bool = True, now: datetime | None = None) -> dict:
     """Assemble the analyst section for this scan (see module docstring
-    for the three tiers)."""
-    external = _load_external(rt)
+    for the three tiers). `now` is the scan start, the reference point
+    for the external-notes freshness guard."""
+    now = now or datetime.now(timezone.utc)
+    external = _load_external(rt, now=now)
     if external is not None:
         return {"mode": MODE_EXTERNAL,
-                "generated_at": datetime.now(timezone.utc).isoformat(),
-                "notes": external}
+                "generated_at": now.isoformat(),
+                "source_generated_at": external["generated_at"],
+                "source_scan_id": external["scan_id"],
+                "notes": external["notes"]}
     if use_llm and llm_config() is not None:
         ctx = ToolContext(ranked, client)
         shortlist = ranked[:6]
         notes = run_llm_analysis(ctx, shortlist)
         if notes:
             return {"mode": MODE_LLM,
-                    "generated_at": datetime.now(timezone.utc).isoformat(),
+                    "generated_at": now.isoformat(),
                     "notes": notes}
     return {"mode": MODE_TEMPLATE,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": now.isoformat(),
             "notes": deterministic_notes(ranked)}
 
 
@@ -389,13 +482,17 @@ def write_notes(rt: Path, payload: dict) -> Path:
     return path
 
 
-def load_notes(rt: Path) -> dict | None:
-    """What the dashboard renders: fresh external notes win; otherwise
+def load_notes(rt: Path, now: datetime | None = None) -> dict | None:
+    """What the dashboard renders: FRESH external notes win (same 90-
+    minute guard as the scan path — the dashboard must not resurrect
+    notes the scan itself would have rejected as stale); otherwise
     the notes the last scan generated."""
-    external = _load_external(rt)
+    external = _load_external(rt, now=now)
     if external is not None:
-        return {"mode": MODE_EXTERNAL, "notes": external,
-                "generated_at": None}
+        return {"mode": MODE_EXTERNAL, "notes": external["notes"],
+                "generated_at": external["generated_at"],
+                "source_generated_at": external["generated_at"],
+                "source_scan_id": external["scan_id"]}
     path = agent_notes_path(rt)
     if path.exists():
         try:

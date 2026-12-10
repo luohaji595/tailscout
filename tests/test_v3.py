@@ -212,23 +212,24 @@ class TestScoringFixes(unittest.TestCase):
         self.assertEqual(scoring._volume_points(c2), 25.0)  # ratio 2: full
 
     def test_capped_label_only_when_cap_bites(self):
-        # raw <= 59 with a flag: must NOT claim "capped"
-        c = scored(pool_fixture(reserve="50000"))  # THIN_LIQUIDITY
-        self.assertTrue(c.flags)
-        self.assertLessEqual(c.raw_score, 59)
+        # v4: FLAG_SCORE_CAP is 49 (below HIGH_SCORE=58). raw <= 49
+        # with a flag: must NOT claim "capped"
+        c = scored(pool_fixture(reserve="50000", vol_h24="50000"))
+        self.assertTrue(c.flags)  # THIN_LIQUIDITY
+        self.assertLessEqual(c.raw_score, scoring.FLAG_SCORE_CAP)
         joined = " ".join(c.reasons)
-        self.assertNotIn("capped at 59", joined)
+        self.assertNotIn("capped at", joined)
         self.assertIn("flagged:", joined)
-        # raw > 59 with a flag: the cap label appears, with the raw score
+        # raw > 49 with a flag: the cap label appears, with the raw score
         hot = Candidate(
             name="HOT / SOL", source="trending_pool", price_usd=1.0,
             change_h1=20.0, change_h24=600.0, volume_h24=2_000_000.0,
             liquidity_usd=1_000_000.0,
             created_at=datetime.now(timezone.utc) - timedelta(days=3))
         scoring.score_candidate(hot)
-        self.assertGreater(hot.raw_score, 59)
-        self.assertEqual(hot.score, 59)
-        self.assertIn(f"capped at 59 (raw {hot.raw_score})",
+        self.assertGreater(hot.raw_score, scoring.FLAG_SCORE_CAP)
+        self.assertEqual(hot.score, scoring.FLAG_SCORE_CAP)
+        self.assertIn(f"capped at {scoring.FLAG_SCORE_CAP} (raw {hot.raw_score})",
                       " ".join(hot.reasons))
 
     def test_high_score_single_source(self):
@@ -241,6 +242,9 @@ class TestScoringFixes(unittest.TestCase):
 
 def _mint_bytes(mint_active=True, freeze_active=False, supply=1_000_000,
                 decimals=6, token2022=False, extensions=()):
+    """Spec-conformant mint account bytes (v4): 82-byte base; Token-2022
+    accounts pad with zeros up to byte 165, carry AccountType=1 (Mint)
+    AT byte 165, and TLV entries start at byte 166."""
     data = bytearray(82)
     struct.pack_into("<I", data, 0, 1 if mint_active else 0)
     struct.pack_into("<Q", data, 36, supply)
@@ -248,7 +252,8 @@ def _mint_bytes(mint_active=True, freeze_active=False, supply=1_000_000,
     data[45] = 1
     struct.pack_into("<I", data, 46, 1 if freeze_active else 0)
     if token2022:
-        data += b"\x01"  # account type = Mint
+        data += bytes(166 - len(data))  # zero padding to byte 165
+        data[165] = 1  # AccountType: Mint
         for ext_type, payload in extensions:
             data += struct.pack("<HH", ext_type, len(payload)) + payload
     return bytes(data)
@@ -266,9 +271,11 @@ class TestSolanaParsing(unittest.TestCase):
         self.assertEqual(parsed["extensions"], [])
 
     def test_token2022_extensions_named(self):
+        # Official ExtensionType ids: 12 = PermanentDelegate,
+        # 9 = NonTransferable (v3's table had both wrong).
         parsed = solana.parse_mint_account(
             _mint_bytes(token2022=True,
-                        extensions=[(10, b"\x00" * 32), (7, b"")]),
+                        extensions=[(12, b"\x00" * 32), (9, b"")]),
             solana.TOKEN2022_PROGRAM)
         self.assertTrue(parsed["token2022"])
         self.assertIn("PermanentDelegate", parsed["extensions"])
@@ -288,12 +295,13 @@ class TestSolanaParsing(unittest.TestCase):
         self.assertEqual(checks.chain_flags({}), [])
 
     def test_coingecko_info_is_a_full_second_source(self):
-        # The info payload carries authorities + distribution: present
-        # address = active, explicit null = renounced, top_10 % parsed.
+        # The info payload carries authorities + distribution in the
+        # REAL wire shape (v4): literal "yes" = authority held, "no" =
+        # renounced, null = unknown; top_10 % parsed.
         class FakeCG:
             def token_info(self, addr):
-                return {"gt_score": 42.0, "mint_authority": "AuthAddr111",
-                        "freeze_authority": None,
+                return {"gt_score": 42.0, "mint_authority": "yes",
+                        "freeze_authority": "no",
                         "holders": {"count": 1234,
                                     "distribution_percentage":
                                         {"top_10": "63.5"}}}, None
@@ -319,7 +327,7 @@ class TestSolanaParsing(unittest.TestCase):
         scoring.apply_additional_flags(
             c, [("MINT_AUTHORITY_ACTIVE", "mint is live")])
         self.assertIn("MINT_AUTHORITY_ACTIVE", [x for x, _ in c.flags])
-        self.assertLessEqual(c.score, 59)
+        self.assertLessEqual(c.score, scoring.FLAG_SCORE_CAP)
         self.assertEqual(c.raw_score, before)  # raw preserved honestly
 
 
@@ -474,16 +482,20 @@ class TestAnalystLayer(unittest.TestCase):
         self.assertTrue(payload["notes"][0]["citations"])
 
     def test_external_notes_win(self):
+        # v4: external notes must carry a FRESH generated_at to win.
         c = scored(pool_fixture())
         with tempfile.TemporaryDirectory() as td:
             rt = Path(td)
             (rt / "analyst_notes.json").write_text(json.dumps({
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "scan_id": "20261209T000000Z",
                 "notes": [{"name": "X", "key": "k", "text": "External verdict.",
                            "citations": ["Solana RPC getAccountInfo"]}],
             }), encoding="utf-8")
             payload = agent.build_notes([c], rt, use_llm=False)
             self.assertEqual(payload["mode"], agent.MODE_EXTERNAL)
             self.assertEqual(payload["notes"][0]["text"], "External verdict.")
+            self.assertEqual(payload["source_scan_id"], "20261209T000000Z")
             loaded = agent.load_notes(rt)
             self.assertEqual(loaded["mode"], agent.MODE_EXTERNAL)
 

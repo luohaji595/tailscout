@@ -1,8 +1,10 @@
 """Markdown research brief generation.
 
-Leaderboard discipline (v3): "Top opportunities" lists ONLY unflagged
-candidates — a flagged pool, however high its raw score, appears in
-Risk alerts and nowhere else. Every pool/market entry carries a
+Leaderboard discipline (v3, tightened in v4): "Top opportunities"
+lists ONLY unflagged POOL candidates — a flagged pool, however high
+its raw score, appears in Risk alerts and nowhere else, and listed
+coins (market feed, no pool, no on-chain checks) get their own
+labelled section instead of the verified board. Every pool/market entry carries a
 clickable address link (GeckoTerminal for pools/tokens, CoinGecko for
 listed coins) so any reader can verify the exact contract in one
 click. Token names are Markdown-escaped in tables (a name containing
@@ -58,6 +60,18 @@ def _links(c) -> list[str]:
     return out
 
 
+def _auth_word(value) -> str:
+    """Three-state authority wording (v4): only an explicit False may
+    be called 'renounced' — None means the check did not answer and
+    must print 'unknown' (v3 printed 'renounced' for missing data,
+    which is an all-clear the data never gave)."""
+    if value is True:
+        return "ACTIVE"
+    if value is False:
+        return "renounced"
+    return "unknown"
+
+
 def _checks_line(c) -> str | None:
     """One-line on-chain verification summary, when checks ran."""
     ch = c.checks or {}
@@ -70,8 +84,8 @@ def _checks_line(c) -> str | None:
     if share is None:
         share = ch.get("cg_top10_share")
     parts = [
-        f"mint authority {'ACTIVE' if ch.get('mint_authority_active') else 'renounced'}",
-        f"freeze authority {'ACTIVE' if ch.get('freeze_authority_active') else 'renounced'}",
+        f"mint authority {_auth_word(ch.get('mint_authority_active'))}",
+        f"freeze authority {_auth_word(ch.get('freeze_authority_active'))}",
         f"top-10 holders {'—' if share is None else format(share, '.0%')}",
     ]
     if ch.get("token2022"):
@@ -89,7 +103,13 @@ def render_brief(candidates, sol: dict, source_errors: dict,
     ranked = sorted(candidates, key=lambda c: c.score, reverse=True)
     clean = [c for c in ranked if not c.flags]
     flagged = [c for c in ranked if c.flags]
-    top = clean[:5]
+    # v4 leaderboard purity: Top opportunities is for pool candidates
+    # only — they carry a token address and can pass the on-chain
+    # checks. Market (listed-coin) candidates have no pool and no
+    # chain verification, so they get their own labelled section
+    # instead of silently occupying the verified board.
+    top = [c for c in clean if c.source != "market"][:5]
+    listed = [c for c in clean if c.source == "market"][:5]
 
     lines: list[str] = []
     lines.append("# TailScout Research Brief")
@@ -140,11 +160,41 @@ def render_brief(candidates, sol: dict, source_errors: dict,
             lines.append("- Verify: " + " · ".join(links))
         lines.append("")
 
+    if listed:
+        lines.append("## Listed coins (no pool checks)")
+        lines.append("")
+        lines.append("_Market-feed candidates: listed coin — no pool checks. "
+                     "These have no Solana pool in this scan, so no on-chain "
+                     "verification ran; 'unflagged' here means no market-data "
+                     "flag fired, not verified safety._")
+        lines.append("")
+        for c in listed:
+            b = c.breakdown
+            lines.append(f"### {_esc_md(c.name)} — score {c.score}/100")
+            lines.append("")
+            lines.append(
+                f"- Price {_fmt_usd(c.price_usd)} · 24h {_fmt_pct(c.change_h24)} · "
+                f"volume {_fmt_big(c.volume_h24)} · market cap {_fmt_big(c.market_cap_usd)}"
+            )
+            lines.append(
+                f"- Score breakdown: momentum {b.get('momentum', 0)}/30 · "
+                f"volume {b.get('volume', 0)}/25 · liquidity {b.get('liquidity', 0)}/25 · "
+                f"age {b.get('age', 0)}/20"
+            )
+            links = _links(c)
+            if links:
+                lines.append("- Verify: " + " · ".join(links))
+            lines.append("")
+
     if notes and notes.get("notes"):
         lines.append("## Analyst notes")
         lines.append("")
-        lines.append(f"_Mode: {notes.get('mode', '—')} · "
-                     f"generated {notes.get('generated_at') or '—'}_")
+        src = f"_Mode: {notes.get('mode', '—')} · generated {notes.get('generated_at') or '—'}"
+        if notes.get("source_scan_id"):
+            src += f" · source scan {notes['source_scan_id']}"
+        if notes.get("source_generated_at"):
+            src += f" · notes written {notes['source_generated_at']}"
+        lines.append(src + "_")
         lines.append("")
         for n in notes["notes"]:
             lines.append(f"**{_esc_md(n.get('name'))}** — {n.get('text')}")

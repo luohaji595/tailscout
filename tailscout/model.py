@@ -194,6 +194,60 @@ BLUECHIP_IDS = {
 LONGTAIL_MIN_RANK = 100
 LONGTAIL_MAX_MCAP_USD = 1_000_000_000
 
+# --- v4 universe tightening -------------------------------------------------
+# The v3 symbol lists let entire non-long-tail classes through because
+# they wear ordinary tickers: tokenized US stocks / RWA (xStocks and
+# Ondo tokenized shares), yield-bearing "stablecoins" whose price sits
+# ABOVE the peg by design (sUSDe $1.26, reUSD $1.12, syrupUSDC $1.20 —
+# all outside the $0.97–$1.03 band, so the peg test missed them),
+# liquid-staking tokens (wrapped SOL derivatives, i.e. blue-chip
+# proxies), gold tokens, and the FTT zombie. Excluded by explicit
+# symbol/id lists AND name/symbol heuristics — belt and braces, since
+# new wrappers appear under fresh tickers faster than lists update.
+BLOCKED_SYMBOLS = {
+    # tokenized stocks / RWA wrappers
+    "HOODX", "COINX", "TSLAX", "NVDAX", "SPCX", "MU", "PREOPAI",
+    "TSLAON", "XAUT", "XAUT0", "PAXG",
+    # yield-bearing stablecoins (price floats above the peg by design)
+    "SUSDE", "REUSD", "SYRUPUSDC",
+    # liquid-staking tokens (SOL derivatives, not long-tail bets)
+    "JITOSOL", "MSOL", "BNSOL", "JSOL",
+    # exchange-collapse zombie
+    "FTT",
+}
+BLOCKED_IDS = {
+    "tesla-xstock", "coinbase-xstock", "robinhood-xstock",
+    "tesla-ondo-tokenized-stock", "tether-gold-tokens", "pax-gold",
+    "ethena-staked-usde", "jito-staked-sol", "marinade-staked-sol",
+    "binance-staked-sol", "ftx-token",
+}
+LST_SYMBOLS = {"JITOSOL", "MSOL", "BNSOL", "JSOL", "INF"}
+
+
+def _looks_blocked(name: str, symbol: str, coin_id: str,
+                   price: float | None) -> bool:
+    """Heuristic screen for the classes in BLOCKED_* that lists miss."""
+    lname = (name or "").lower()
+    if symbol in BLOCKED_SYMBOLS or coin_id in BLOCKED_IDS:
+        return True
+    if symbol in LST_SYMBOLS:
+        return True
+    # tokenized-equity wrappers announce themselves in the name
+    if "xstock" in lname or "tokenized stock" in lname:
+        return True
+    # liquid-staked SOL under any branding
+    if "staked sol" in lname or lname.endswith(" staked solana"):
+        return True
+    # a "USD" token trading materially OFF the peg is a yield-bearing
+    # wrapper, not a stablecoin and not a long-tail opportunity
+    if "USD" in symbol and price is not None \
+            and not (PEG_PRICE_LO <= price <= PEG_PRICE_HI):
+        return True
+    # staked-USD yield wrappers under fresh names
+    if "staked" in lname and "usd" in lname:
+        return True
+    return False
+
 # Peg detection beyond the symbol list: price inside the band AND a
 # near-zero 24h move means the asset is pegged, whatever its ticker.
 PEG_PRICE_LO, PEG_PRICE_HI = 0.97, 1.03
@@ -223,6 +277,8 @@ def market_to_candidate(item: dict) -> Candidate | None:
         return None
     price = _f(item.get("current_price"))
     change = _f(item.get("price_change_percentage_24h"))
+    if _looks_blocked(name, symbol, item.get("id") or "", price):
+        return None
     if _looks_pegged(price, change):
         return None
     rank = item.get("market_cap_rank")
@@ -256,6 +312,7 @@ def normalize(trending: dict, new: dict, markets: list,
         for item in (payload or {}).get("data", []) or []:
             c = pool_to_candidate(item, source)
             if c and _pool_base_symbol(c.name) not in STABLECOIN_SYMBOLS \
+                    and _pool_base_symbol(c.name) not in BLOCKED_SYMBOLS \
                     and c.key not in out:
                 out[c.key] = c
     for item in markets or []:

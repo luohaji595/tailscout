@@ -22,7 +22,7 @@ from pathlib import Path
 from . import agent as agent_mod
 from .archive import load_snapshots
 from .reportcard import build_report_data
-from .scoring import HIGH_SCORE
+from .scoring import FLAG_SCORE_CAP, HIGH_SCORE
 
 GT_POOL = "https://www.geckoterminal.com/solana/pools/{addr}"
 
@@ -147,11 +147,16 @@ def _notes_section(data: dict) -> str:
                         for c in (n.get("citations") or []))
         items.append(f"<p><strong>{_esc(n.get('name'))}</strong> — "
                      f"{_esc(n.get('text'))}</p>{cites}")
+    meta = f"Mode: {_esc(payload.get('mode'))}"
+    if payload.get("source_generated_at"):
+        meta += f" · notes written {_esc(payload['source_generated_at'])}"
+    if payload.get("source_scan_id"):
+        meta += f" · source scan {_esc(payload['source_scan_id'])}"
     return f"""
 <section>
 <h2>🧠 Analyst notes</h2>
 <div class="card">
-<p class="muted">Mode: {_esc(payload.get('mode'))}</p>
+<p class="muted">{meta}</p>
 {''.join(items)}
 </div>
 </section>"""
@@ -243,7 +248,14 @@ Full methodology in the repo README.</p>
 
 def render_dashboard(data: dict) -> str:
     latest = data["latest"]
-    clean = [r for r in latest if not r.get("flags")]
+    # v4 leaderboard purity: the top board is pool candidates only
+    # (they carry a token address and on-chain checks). Listed coins
+    # from the market feed get their own labelled section — v3 let
+    # unchecked market coins fill 10/10 of the "top" board.
+    clean = [r for r in latest
+             if not r.get("flags") and r.get("source") != "market"]
+    listed = [r for r in latest
+              if not r.get("flags") and r.get("source") == "market"]
     flagged = [r for r in latest if r.get("flags")]
     flagged.sort(key=lambda r: (-len(r["flags"]), -(r.get("score") or 0)))
     sol = next((r.get("sol_price_usd") for r in latest
@@ -291,7 +303,7 @@ def render_dashboard(data: dict) -> str:
 </div>
 
 <section>
-<h2>⭐ Top opportunities — unflagged only</h2>
+<h2>⭐ Top opportunities — unflagged pools only</h2>
 <div class="card">
 <table>
 <tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
@@ -299,7 +311,21 @@ def render_dashboard(data: dict) -> str:
 </table>
 <p class="muted">Flagged pools never appear on this board, whatever their
 score — they live on the risk board below. Any risk flag caps the score
-at 59.</p>
+at {FLAG_SCORE_CAP}. Only pool candidates appear here: they carry a token
+address and can pass on-chain verification.</p>
+</div>
+</section>
+
+<section>
+<h2>🪙 Listed coins — no pool checks</h2>
+<div class="card">
+<table>
+<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
+{_top_table(listed[:10])}
+</table>
+<p class="muted">Market-feed candidates: listed coin — no pool checks.
+No Solana pool was scanned for these, so no on-chain verification ran;
+"clean" here means no market-data flag fired, not verified safety.</p>
 </div>
 </section>
 

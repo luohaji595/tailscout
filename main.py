@@ -114,8 +114,23 @@ def total_failure(ranked, errors) -> bool:
     return not ranked and all(k in errors for k in CORE_SOURCES)
 
 
+def publish_tracked(rt, demo: bool = False) -> bool:
+    """Whether this run may refresh the repo's TRACKED artifacts
+    (README.md numbers block, docs/index.html). v4 guard, extending
+    v3's total-failure rule to every publishing command: demo runs
+    write only to the runtime dir / stdout, and a runtime with zero
+    archived snapshots has nothing honest to publish — scan --demo,
+    report, replay and dashboard must leave the tracked files
+    byte-identical in both cases. Only a live cycle backed by real
+    archived data publishes."""
+    if demo:
+        return False
+    return bool(archive_mod.load_snapshots(rt))
+
+
 def cmd_brief(args) -> int:
     client = make_client(args)
+    scan_started = datetime.now(timezone.utc)
     ranked, sol, errors, meta = run_scan(client, demo=args.demo)
     if total_failure(ranked, errors):
         print(f"error: all data sources failed: {errors}", file=sys.stderr)
@@ -123,7 +138,7 @@ def cmd_brief(args) -> int:
     rt = archive_mod.runtime_dir(args.runtime)
     archive_mod.append_snapshot(rt, ranked, sol)
     notes = agent_mod.build_notes(ranked, rt, client,
-                                  use_llm=not args.no_llm)
+                                  use_llm=not args.no_llm, now=scan_started)
     brief = render_brief(ranked, sol, errors, notes=notes)
     if args.demo:
         brief = brief.replace("# TailScout Research Brief",
@@ -181,19 +196,22 @@ def cmd_scan(args) -> int:
     exits non-zero and leaves every published artifact untouched."""
     client = make_client(args)
     rt = archive_mod.runtime_dir(args.runtime)
+    scan_started = datetime.now(timezone.utc)
     ranked, sol, errors, meta = run_scan(client, demo=args.demo)
     if total_failure(ranked, errors):
         print(f"error: all data sources failed: {errors}", file=sys.stderr)
         return 2
     path = archive_mod.append_snapshot(rt, ranked, sol)
     notes = agent_mod.build_notes(ranked, rt, client,
-                                  use_llm=not args.no_llm)
+                                  use_llm=not args.no_llm, now=scan_started)
     agent_mod.write_notes(rt, notes)
     counts = reportcard.run_due_evaluations(client, rt)
     md_path, _json_path = reportcard.write_report(rt)
+    publish = publish_tracked(rt, demo=args.demo)
     dash_path = dashboard_mod.write_dashboard(
-        rt, extra_paths=[ROOT / "docs" / "index.html"])
-    readme_sync.sync_readme(README_FILE, rt)
+        rt, extra_paths=[ROOT / "docs" / "index.html"] if publish else [])
+    if publish:
+        readme_sync.sync_readme(README_FILE, rt)
     print(f"Scan archived: {len(ranked)} candidates -> {path.name} "
           f"({sum(1 for c in ranked if c.flags)} flagged"
           f", {meta['checks'].get('checked', 0)} chain-checked"
@@ -201,7 +219,9 @@ def cmd_scan(args) -> int:
     print(f"Evaluations: {counts['evaluated']} priced, "
           f"{counts['vanished']} vanished, {counts['skipped']} skipped")
     print(f"Report card refreshed: {md_path}")
-    print(f"Dashboard refreshed: {dash_path} (+ docs/index.html)")
+    print(f"Dashboard refreshed: {dash_path}"
+          + (" (+ docs/index.html)" if publish
+             else " (runtime only — tracked files untouched)"))
     return 0
 
 
@@ -212,8 +232,11 @@ def cmd_replay(args) -> int:
     rt = archive_mod.runtime_dir(args.runtime)
     result = replay_mod.run_replay(client, rt)
     reportcard.write_report(rt)  # report card picks up the replay section
-    dashboard_mod.write_dashboard(rt, extra_paths=[ROOT / "docs" / "index.html"])
-    readme_sync.sync_readme(README_FILE, rt)
+    publish = publish_tracked(rt)
+    dashboard_mod.write_dashboard(
+        rt, extra_paths=[ROOT / "docs" / "index.html"] if publish else [])
+    if publish:
+        readme_sync.sync_readme(README_FILE, rt)
     s = result["summary"]
     print(f"Replay at instants {sorted(result['replay_instants_utc'])}: "
           f"{result['pairs_scored']} pairs scored across "
@@ -228,8 +251,12 @@ def cmd_replay(args) -> int:
 
 def cmd_dashboard(args) -> int:
     rt = archive_mod.runtime_dir(args.runtime)
-    path = dashboard_mod.write_dashboard(rt, extra_paths=[ROOT / "docs" / "index.html"])
-    print(f"Dashboard written: {path} (+ docs/index.html)")
+    publish = publish_tracked(rt)
+    path = dashboard_mod.write_dashboard(
+        rt, extra_paths=[ROOT / "docs" / "index.html"] if publish else [])
+    print(f"Dashboard written: {path}"
+          + (" (+ docs/index.html)" if publish
+             else " (runtime only — no archived data, tracked files untouched)"))
     return 0
 
 
@@ -238,7 +265,8 @@ def cmd_report(args) -> int:
     rt = archive_mod.runtime_dir(args.runtime)
     counts = reportcard.run_due_evaluations(client, rt)
     md_path, json_path = reportcard.write_report(rt)
-    readme_sync.sync_readme(README_FILE, rt)
+    if publish_tracked(rt):
+        readme_sync.sync_readme(README_FILE, rt)
     print(f"Evaluations: {counts['evaluated']} priced, "
           f"{counts['vanished']} vanished, {counts['skipped']} skipped")
     print(f"Report card: {md_path}")

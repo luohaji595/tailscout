@@ -17,7 +17,7 @@ from the live API, offline, with no CoinGecko key at all.
 Built for the **Long Tail Hackathon** (CoinGecko × Superteam, AI Agents
 track). Pure Python 3 standard library — zero dependencies.
 
-**Screenshots:** [dashboard & brief renders](docs/screenshots.html) — real output from the live run, 2026-12-09 (PNG originals: `docs/screenshot-dashboard.png`, `docs/screenshot-brief.png`).
+**Screenshots:** [dashboard & brief renders](docs/screenshots.html) — real output from the live run, 2026-12-09.
 
 ---
 
@@ -128,8 +128,10 @@ runs the agent.
 | Liquidity / depth | 25 | log scale on pool reserve (or market cap, stricter scale) |
 | Pool age | 20 | survival sweet spot: brand-new is riskiest, a few days old is best |
 
-**Safety rule:** any risk flag caps the total score at **59** — and the
-"capped" label is only printed when the cap actually bit (raw > 59).
+**Safety rule:** any risk flag caps the total score at **49** — strictly
+below the high-score bar, so a flagged trap can never outrank the best
+clean candidates — and the
+"capped" label is only printed when the cap actually bit (raw > 49).
 **High-score bar: 58**, recalibrated from measured live data — across
 the first 384 archived snapshots, unflagged candidates (n=206) scored
 at most 60 and the top ~5% scored ≥ 58. The original bar of 75 was
@@ -222,7 +224,7 @@ momentum reading rejects window starts more than 2h stale (sparse
 candles must not stretch a "1h change" across 13 hours).
 
 <!-- AUTO:NUMBERS -->
-**Live record:** 7589 snapshot entries archived since 2026-12-09T10:26:01.382485+00:00 · 0 matured evaluations graded so far.
+**Live record:** 8098 snapshot entries archived since 2026-12-09T10:26:01.382485+00:00 · 0 matured evaluations graded so far.
 
 **Replay backtest (latest run):** 36 (pool, instant) pairs across 12 pools · SOL same windows: +24h -1.4% · +72h +0.5%
 
@@ -299,7 +301,7 @@ tests/                  unit tests: scoring, flags, archive, report honesty
                         rules, replay candle math, dashboard, NaN regression,
                         client hardening, chain parsing, analyst layer, demo
 docs/index.html         generated dashboard (GitHub Pages-ready)
-docs/screenshot-*.png   real renders of the dashboard and a brief
+docs/screenshots.html   real renders of the dashboard and a brief
 briefs/sample-brief.md  a real brief from a live scan
 ```
 

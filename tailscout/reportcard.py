@@ -251,8 +251,8 @@ def build_report_data(rt: Path, now: datetime | None = None) -> dict:
         flagged = [e for e in evs if e["flagged"]]
         unflagged = [e for e in evs if not e["flagged"]]
         # High-score cohort = CLEAN calls at/above the calibrated bar.
-        # (A flagged call is capped at 59 and belongs to the flagged
-        # cohort, never to the highlight reel.)
+        # (A flagged call is score-capped below the bar and belongs to
+        # the flagged cohort, never to the highlight reel.)
         high = [e for e in evs if not e["flagged"]
                 and (e.get("score") or 0) >= HIGH_SCORE]
         per_flag = {}

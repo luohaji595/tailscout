@@ -11,7 +11,11 @@ from __future__ import annotations
 
 import math
 
-FLAG_SCORE_CAP = 59
+# v4: lowered 59 -> 49. At 59 the cap sat ABOVE the high-score bar
+# (58), so a 5-flag trap could still top the full watchlist over a
+# clean 58. A flagged candidate must never outrank the best clean
+# ones: the cap now sits strictly below HIGH_SCORE.
+FLAG_SCORE_CAP = 49
 
 # High-score bar, recalibrated in v3 against MEASURED live data: across
 # the first 384 archived snapshot entries (2026-12-09), unflagged

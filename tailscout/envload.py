@@ -25,7 +25,10 @@ def load_dotenv(path: Path | None = None) -> bool:
     _LOADED = True
     path = path or (REPO_ROOT / ".env")
     try:
-        text = path.read_text(encoding="utf-8")
+        # utf-8-sig: a .env saved by a Windows editor often starts with
+        # a BOM, which plain utf-8 keeps glued to the first key name
+        # (v3 bug — the first variable silently never loaded).
+        text = path.read_text(encoding="utf-8-sig")
     except OSError:
         return False
     for line in text.splitlines():
