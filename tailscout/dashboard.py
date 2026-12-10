@@ -15,11 +15,16 @@ from __future__ import annotations
 
 import html
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import agent as agent_mod
 from .archive import load_snapshots
 from .reportcard import build_report_data
+from .scoring import HIGH_SCORE
+
+GT_POOL = "https://www.geckoterminal.com/solana/pools/{addr}"
 
 
 def _money(v) -> str:
@@ -60,6 +65,7 @@ def build_dashboard_data(rt: Path) -> dict:
     snapshots = load_snapshots(rt)
     latest = latest_scan(snapshots)
     latest.sort(key=lambda r: r.get("score") or 0, reverse=True)
+    notes = agent_mod.load_notes(rt)
     rounds = len({s["scan_id"] for s in snapshots})
     first_ts = min((s["ts"] for s in snapshots), default=None)
     replay = None
@@ -85,7 +91,36 @@ def build_dashboard_data(rt: Path) -> dict:
         "first_24h_maturity": first_maturity,
         "report": build_report_data(rt),
         "replay": replay,
+        "notes": notes,
     }
+
+
+def _name_cell(r: dict) -> str:
+    name = _esc(r["name"])
+    addr = r.get("pool_address")
+    if addr:
+        return (f'<a href="{GT_POOL.format(addr=_esc(addr))}">{name}</a>'
+                f'<br><span class="muted mono">{_esc(addr[:10])}…</span>')
+    return name
+
+
+def _checks_cell(r: dict) -> str:
+    ch = r.get("checks") or {}
+    if not ch:
+        return "—"
+    bits = []
+    if ch.get("mint_authority_active"):
+        bits.append('<span class="flag">MINT ACTIVE</span>')
+    if ch.get("freeze_authority_active"):
+        bits.append('<span class="flag">FREEZE ACTIVE</span>')
+    share = ch.get("top10_share")
+    if share is None:
+        share = ch.get("cg_top10_share")
+    if share is not None:
+        bits.append(f"top10 {share:.0%}")
+    if ch.get("gt_score") is not None:
+        bits.append(f"GT {ch['gt_score']:.0f}")
+    return " ".join(bits) or "checked"
 
 
 def _top_table(rows: list[dict]) -> str:
@@ -95,11 +130,31 @@ def _top_table(rows: list[dict]) -> str:
         badge = (" ".join(f'<span class="flag">{_esc(f)}</span>' for f in flags)
                  if flags else '<span class="clean">✓ clean</span>')
         out.append(
-            f"<tr><td>{_esc(r['name'])}</td><td class='score'>{r.get('score')}</td>"
+            f"<tr><td>{_name_cell(r)}</td><td class='score'>{r.get('score')}</td>"
             f"<td>{_price(r.get('price_usd'))}</td><td>{_pct(r.get('change_h24'))}</td>"
             f"<td>{_money(r.get('volume_h24'))}</td><td>{_money(r.get('liquidity_usd'))}</td>"
-            f"<td>{badge}</td></tr>")
+            f"<td>{badge}</td><td>{_checks_cell(r)}</td></tr>")
     return "\n".join(out)
+
+
+def _notes_section(data: dict) -> str:
+    payload = data.get("notes")
+    if not payload or not payload.get("notes"):
+        return ""
+    items = []
+    for n in payload["notes"]:
+        cites = "".join(f'<div class="muted">source: {_esc(c)}</div>'
+                        for c in (n.get("citations") or []))
+        items.append(f"<p><strong>{_esc(n.get('name'))}</strong> — "
+                     f"{_esc(n.get('text'))}</p>{cites}")
+    return f"""
+<section>
+<h2>🧠 Analyst notes</h2>
+<div class="card">
+<p class="muted">Mode: {_esc(payload.get('mode'))}</p>
+{''.join(items)}
+</div>
+</section>"""
 
 
 def _report_section(data: dict) -> str:
@@ -127,7 +182,7 @@ evidence — and it is labelled as historical replay, not live track record.</p>
     for h in ("24", "72"):
         hz = rep["horizons"][h]
         for label, key in (("🚩 Flagged", "flagged"), ("Clean", "unflagged"),
-                           ("⭐ High score ≥75", "high_score")):
+                           (f"⭐ High score ≥{HIGH_SCORE} (clean)", "high_score")):
             st = hz[key]
             rows.append(
                 f"<tr><td>{h}h · {label}</td><td>{st['n_ok']}</td>"
@@ -137,8 +192,10 @@ evidence — and it is labelled as historical replay, not live track record.</p>
 <section>
 <h2>📇 Report Card — the agent, graded</h2>
 <div class="card">
-<p>Every call the agent has made, re-priced and graded. Vanished pools are
-counted separately and excluded from averages.</p>
+<p>Every call the agent has made, re-priced and graded (one call per pool
+per UTC day — the scan cycle never votes twice). In the flagged cohort a
+vanished pool counts as a hit at −100% and is also disclosed in its own
+column; in clean cohorts vanished pools are disclosed and excluded.</p>
 <table><tr><th>Cohort</th><th>n priced</th><th>vanished</th><th>mean return</th><th>went down</th></tr>
 {''.join(rows)}</table>
 </div>
@@ -186,6 +243,7 @@ Full methodology in the repo README.</p>
 
 def render_dashboard(data: dict) -> str:
     latest = data["latest"]
+    clean = [r for r in latest if not r.get("flags")]
     flagged = [r for r in latest if r.get("flags")]
     flagged.sort(key=lambda r: (-len(r["flags"]), -(r.get("score") or 0)))
     sol = next((r.get("sol_price_usd") for r in latest
@@ -215,6 +273,7 @@ def render_dashboard(data: dict) -> str:
           display:inline-block; margin:1px 2px 1px 0; }}
   .clean {{ color:#3fb96f; font-size:12.5px; }}
   .tag {{ background:#2a2118; color:#e8b34b; border-radius:6px; padding:2px 8px; font-size:12px; }}
+  .mono {{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; }}
   a {{ color:#6ea8fe; }}
 </style>
 </head>
@@ -232,35 +291,54 @@ def render_dashboard(data: dict) -> str:
 </div>
 
 <section>
-<h2>⭐ Top of the latest scan</h2>
+<h2>⭐ Top opportunities — unflagged only</h2>
 <div class="card">
 <table>
-<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th></tr>
-{_top_table(latest[:10])}
+<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
+{_top_table(clean[:10])}
 </table>
-<p class="muted">Any risk flag caps the score at 59 — excitement never outranks safety.</p>
+<p class="muted">Flagged pools never appear on this board, whatever their
+score — they live on the risk board below. Any risk flag caps the score
+at 59.</p>
 </div>
 </section>
 
 <section>
-<h2>🚩 Risk board</h2>
+<h2>🚩 Risk board — flagged pools</h2>
 <div class="card">
 <table>
-<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Flags</th></tr>
+<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Flags</th><th>On-chain</th></tr>
 {_top_table(flagged[:12])}
 </table>
 </div>
 </section>
 
+{_notes_section(data)}
 {_report_section(data)}
 {_replay_section(data)}
 
 <p class="muted">Generated {_esc(data['generated_at'])} UTC by TailScout ·
 <a href="https://github.com/luohaji595/tailscout">github.com/luohaji595/tailscout</a></p>
+<p class="muted">Data: <a href="https://www.coingecko.com">CoinGecko</a> API ·
+pool data via <a href="https://www.geckoterminal.com">GeckoTerminal</a> ·
+on-chain checks via the public Solana JSON-RPC.
+<strong>Scores and flags are TailScout's own model output — they are not
+CoinGecko fields, ratings, or endorsements.</strong> Research aid, not
+financial advice.</p>
 </div>
 </body>
 </html>
 """
+
+
+def _atomic_write(path: Path, text: str) -> None:
+    """Write via a temp file + rename: a crashed or failed render must
+    never leave a truncated/empty dashboard where the good one was
+    (v2 overwrote docs/index.html with an empty page on API failure)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def write_dashboard(rt: Path, extra_paths: list[Path] | None = None) -> Path:
@@ -268,8 +346,7 @@ def write_dashboard(rt: Path, extra_paths: list[Path] | None = None) -> Path:
     html_text = render_dashboard(data)
     rt.mkdir(parents=True, exist_ok=True)
     main_path = rt / "dashboard.html"
-    main_path.write_text(html_text, encoding="utf-8")
+    _atomic_write(main_path, html_text)
     for p in extra_paths or []:
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(html_text, encoding="utf-8")
+        _atomic_write(p, html_text)
     return main_path

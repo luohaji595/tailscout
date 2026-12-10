@@ -11,12 +11,23 @@ that answers the only questions that matter:
     window?                                            (excess vs benchmark)
 
 Honesty rules, enforced in code:
-  - A pool the API no longer returns is recorded as "vanished" and is
-    EXCLUDED from return averages (counted separately, never silently
-    turned into a -100% we invented).
+  - A pool the API no longer returns is recorded as "vanished". For
+    the FLAGGED cohort (v3 policy), a vanished pool counts as a flag
+    HIT at -100%: a flagged pool disappearing IS the outcome the flag
+    predicted, and excluding it (the v2 rule) systematically flattered
+    the flags' averages while hiding the rugs. The vanished count is
+    always disclosed separately alongside. For unflagged cohorts,
+    vanished entries stay excluded from return averages (a clean pool
+    vanishing is disclosed, not booked as a return either way).
   - If a whole pricing batch fails, its entries are skipped this round
     and retried next round — a network error must never masquerade as
     a dead pool.
+  - Snapshots are deduplicated per (pool, UTC date, horizon) before
+    evaluation AND before aggregation: the 30-minute scan cycle would
+    otherwise count the same call ~48 times (pseudo-replication).
+  - The SOL benchmark mean is computed over exactly the same matured,
+    priced sample as the cohort excess figures — one sample, one
+    yardstick (v2 mixed samples).
   - With no matured samples the report says so ("accumulating"), with
     the time the first samples land. No number is ever fabricated.
 """
@@ -29,9 +40,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .archive import load_snapshots
+from .scoring import HIGH_SCORE  # single source of truth (scoring.py)
 
 HORIZONS = (24, 72)
-HIGH_SCORE = 75
 POOL_BATCH = 30   # CoinGecko pools/multi limit per request
 COIN_BATCH = 50   # conservative chunk for /simple/price
 
@@ -75,8 +86,21 @@ def run_due_evaluations(client, rt: Path, now: datetime | None = None) -> dict:
     done = {(e["key"], e["snapshot_ts"], e["horizon_h"])
             for e in load_evaluations(rt)}
 
-    due: list[tuple[dict, int]] = []
+    # Dedupe per (pool, UTC date, horizon): only the EARLIEST snapshot
+    # of a pool on a given day is evaluated per horizon — the 30-minute
+    # cycle freezes the same call dozens of times, and grading every
+    # copy would be pseudo-replication, not evidence.
+    earliest: dict[tuple, dict] = {}
     for s in snapshots:
+        ts = _parse_ts(s.get("ts", ""))
+        if ts is None:
+            continue
+        slot = (s["key"], ts.date().isoformat())
+        if slot not in earliest or ts < _parse_ts(earliest[slot]["ts"]):
+            earliest[slot] = s
+
+    due: list[tuple[dict, int]] = []
+    for s in earliest.values():
         ts = _parse_ts(s.get("ts", ""))
         price_then = s.get("price_usd")
         if ts is None or not price_then:
@@ -169,13 +193,35 @@ def run_due_evaluations(client, rt: Path, now: datetime | None = None) -> dict:
 
 # -- aggregation -----------------------------------------------------------
 
-def _cohort_stats(entries: list[dict]) -> dict:
+def _dedupe_evaluations(evaluations: list[dict]) -> list[dict]:
+    """One evaluation per (pool, UTC snapshot date, horizon) — keep the
+    earliest snapshot's record. Applied at aggregation too, so report
+    numbers never depend on how often the scanner happened to run."""
+    best: dict[tuple, dict] = {}
+    for e in evaluations:
+        ts = _parse_ts(e.get("snapshot_ts", ""))
+        day = ts.date().isoformat() if ts else "?"
+        slot = (e["key"], day, e["horizon_h"])
+        if slot not in best or (ts and _parse_ts(best[slot]["snapshot_ts"]) \
+                                and ts < _parse_ts(best[slot]["snapshot_ts"])):
+            best[slot] = e
+    return list(best.values())
+
+
+def _cohort_stats(entries: list[dict], vanished_as_hit: bool = False) -> dict:
+    """Cohort aggregates. With vanished_as_hit (the flagged-cohort
+    policy), vanished entries enter the return sample at exactly
+    -100% and count as 'down'; n_vanished is still disclosed on its
+    own so the composition is never hidden."""
     ok = [e for e in entries if e["status"] == "ok" and e["return_pct"] is not None]
+    vanished = [e for e in entries if e["status"] == "vanished"]
     rets = [e["return_pct"] for e in ok]
+    if vanished_as_hit:
+        rets += [-100.0] * len(vanished)
     return {
         "n_total": len(entries),
         "n_ok": len(ok),
-        "n_vanished": sum(1 for e in entries if e["status"] == "vanished"),
+        "n_vanished": len(vanished),
         "mean_return_pct": round(statistics.mean(rets), 2) if rets else None,
         "median_return_pct": round(statistics.median(rets), 2) if rets else None,
         "pct_down": round(100.0 * sum(1 for r in rets if r < 0) / len(rets), 1) if rets else None,
@@ -191,7 +237,7 @@ def _excess_vs_sol(entries: list[dict]) -> float | None:
 
 def build_report_data(rt: Path, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
-    evaluations = load_evaluations(rt)
+    evaluations = _dedupe_evaluations(load_evaluations(rt))
     snapshots = load_snapshots(rt)
     first_ts = None
     for s in snapshots:
@@ -204,20 +250,29 @@ def build_report_data(rt: Path, now: datetime | None = None) -> dict:
         evs = [e for e in evaluations if e["horizon_h"] == h]
         flagged = [e for e in evs if e["flagged"]]
         unflagged = [e for e in evs if not e["flagged"]]
-        high = [e for e in evs if (e.get("score") or 0) >= HIGH_SCORE]
+        # High-score cohort = CLEAN calls at/above the calibrated bar.
+        # (A flagged call is capped at 59 and belongs to the flagged
+        # cohort, never to the highlight reel.)
+        high = [e for e in evs if not e["flagged"]
+                and (e.get("score") or 0) >= HIGH_SCORE]
         per_flag = {}
         for code in sorted({c for e in flagged for c in e["flags"]}):
-            per_flag[code] = _cohort_stats([e for e in flagged if code in e["flags"]])
+            per_flag[code] = _cohort_stats(
+                [e for e in flagged if code in e["flags"]],
+                vanished_as_hit=True)
+        # SOL benchmark over the SAME priced sample the excess figures
+        # use (status ok + sol return present) — one yardstick.
+        sol_sample = [e["sol_return_pct"] for e in evs
+                      if e["status"] == "ok"
+                      and e.get("sol_return_pct") is not None]
         horizons[str(h)] = {
-            "flagged": _cohort_stats(flagged),
+            "flagged": _cohort_stats(flagged, vanished_as_hit=True),
             "unflagged": _cohort_stats(unflagged),
             "high_score": {**_cohort_stats(high),
                            "excess_vs_sol_pct": _excess_vs_sol(high)},
             "per_flag": per_flag,
             "sol_mean_return_pct": (
-                round(statistics.mean([e["sol_return_pct"] for e in evs
-                                       if e.get("sol_return_pct") is not None]), 2)
-                if any(e.get("sol_return_pct") is not None for e in evs) else None
+                round(statistics.mean(sol_sample), 2) if sol_sample else None
             ),
         }
     replay = None
@@ -266,8 +321,12 @@ def render_report(data: dict) -> str:
         "Every scan freezes what the agent believed (price, score, risk flags). "
         "Once an entry is 24h / 72h old, the agent re-prices that exact pool and "
         "publishes what actually happened. Pools the API no longer returns are "
-        "counted as **vanished** and excluded from return averages — never "
-        "silently booked as losses.",
+        "counted as **vanished**: in the flagged cohort a vanished pool counts "
+        "as a flag hit at −100% (disappearing is the outcome the flag "
+        "predicted) and is ALSO disclosed as its own count; in clean cohorts "
+        "vanished pools are disclosed and excluded from averages. Snapshots "
+        "are deduplicated per pool per UTC day — the 30-minute scan cycle "
+        "never gets to vote twice.",
         "",
     ]
     for h in HORIZONS:
@@ -292,8 +351,9 @@ def render_report(data: dict) -> str:
         hit = hz["flagged"]["pct_down"]
         if hit is not None:
             lines.append(
-                f"**Flag hit rate: {hit:.0f}%** of priced flagged pools were "
-                f"down after {h}h. High-score excess vs simply holding SOL: "
+                f"**Flag hit rate: {hit:.0f}%** of flagged pools were "
+                f"down after {h}h (vanished pools count as hits at −100%). "
+                f"High-score excess vs simply holding SOL: "
                 f"**{_fmt(hz['high_score']['excess_vs_sol_pct'], '% pts')}** "
                 f"(SOL itself averaged {_fmt(hz['sol_mean_return_pct'])} over "
                 "the same windows).")

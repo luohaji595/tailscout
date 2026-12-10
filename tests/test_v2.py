@@ -173,18 +173,29 @@ class TestReportCard(unittest.TestCase):
             md = reportcard.render_report(data)
             self.assertIn("Flag hit rate: 100%", md)
 
-    def test_vanished_excluded_from_averages_but_counted(self):
+    def test_vanished_flagged_counts_as_hit_unflagged_excluded(self):
+        # v3 policy (P1-7): a FLAGGED pool that vanishes is the outcome
+        # the flag predicted — it enters the flagged cohort at -100%
+        # and counts toward the hit rate, with n_vanished still
+        # disclosed. A vanished UNFLAGGED pool stays excluded from
+        # averages (disclosed only). This test replaces the v2 test of
+        # the opposite policy, which the v3 spec explicitly reverses.
         with tempfile.TemporaryDirectory() as td:
             rt = Path(td)
             write_snapshot(rt, key="PoolGone", pool_address="PoolGone",
                            flags=["BRAND_NEW"])
+            write_snapshot(rt, key="PoolGoneClean", pool_address="PoolGoneClean",
+                           flags=[])
             client = FakeClient(pool_prices={}, sol=100.0)  # API returns nothing
             counts = reportcard.run_due_evaluations(client, rt)
-            self.assertEqual(counts["vanished"], 1)
+            self.assertEqual(counts["vanished"], 2)
             self.assertEqual(counts["evaluated"], 0)
             hz = reportcard.build_report_data(rt)["horizons"]["24"]
             self.assertEqual(hz["flagged"]["n_vanished"], 1)
-            self.assertIsNone(hz["flagged"]["mean_return_pct"])  # NOT -100
+            self.assertEqual(hz["flagged"]["mean_return_pct"], -100.0)
+            self.assertEqual(hz["flagged"]["pct_down"], 100.0)
+            self.assertEqual(hz["unflagged"]["n_vanished"], 1)
+            self.assertIsNone(hz["unflagged"]["mean_return_pct"])
 
     def test_failed_batch_is_skipped_not_vanished(self):
         with tempfile.TemporaryDirectory() as td:

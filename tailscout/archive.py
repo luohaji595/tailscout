@@ -63,6 +63,17 @@ def candidate_record(c, scan_id: str, ts: datetime, sol_price: float | None) -> 
         "buys_h24": c.buys_h24,
         "sells_h24": c.sells_h24,
         "tx_h24": c.tx_h24,
+        # v3: on-chain verification frozen with the call, so the report
+        # card can grade chain flags exactly like market flags. Only
+        # JSON-safe summary fields are stored.
+        "checks": {
+            k: c.checks.get(k) for k in (
+                "mint_authority_active", "freeze_authority_active",
+                "top10_share", "cg_top10_share", "gt_score",
+                "token2022", "extensions", "flag_codes",
+                "authority_source", "is_honeypot", "dev_holding_pct",
+                "holders_count")
+        } if c.checks else None,
     }
 
 

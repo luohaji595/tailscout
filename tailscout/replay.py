@@ -39,13 +39,17 @@ from pathlib import Path
 
 from .archive import load_snapshots
 from .model import Candidate
-from .scoring import score_candidate
+from .scoring import HIGH_SCORE, score_candidate
 
 REPLAY_INSTANTS_H = (72, 96, 120)  # cross-sections: now - 72h / 96h / 120h
 MIN_POOL_AGE_HOURS = 96        # pool must predate the youngest feature window
 MAX_POOLS = 24                 # one OHLCV request per pool; stay polite
 STALE_PRICE_HOURS = 6          # newest candle at/before t must be this fresh
 STALE_WINDOW_HOURS = 12        # window-start reading may be a bit older
+STALE_H1_START_HOURS = 2       # v3: the 1h-momentum window start may be at
+                               # most 2h stale (v2 allowed 12h, so a sparse
+                               # pool's "1h change" could span 13 hours and
+                               # misfire MOMENTUM_DIVERGENCE)
 WSOL_MINT = "So11111111111111111111111111111111111111112"  # wrapped SOL
 
 
@@ -108,7 +112,7 @@ def build_features(candles: list[tuple], t: datetime) -> dict | None:
         return None
     return {
         "price_usd": price,
-        "change_h1": pct_change(candles, t, 1),
+        "change_h1": pct_change(candles, t, 1, stale_start=STALE_H1_START_HOURS),
         "change_h6": pct_change(candles, t, 6),
         "change_h24": ch24,
         "volume_h1": window_volume(candles, t, 1),
@@ -263,7 +267,8 @@ def _cohort(entries: list[dict], key: str) -> dict:
 def summarize(entries: list[dict]) -> dict:
     flagged = [e for e in entries if e["flags_at_replay"]]
     clean = [e for e in entries if not e["flags_at_replay"]]
-    high = [e for e in entries if e["score_at_replay"] >= 75]
+    high = [e for e in entries if not e["flags_at_replay"]
+            and e["score_at_replay"] >= HIGH_SCORE]
     return {
         "flagged_24h": _cohort(flagged, "fwd_24h_pct"),
         "clean_24h": _cohort(clean, "fwd_24h_pct"),

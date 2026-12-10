@@ -22,6 +22,7 @@
           display:inline-block; margin:1px 2px 1px 0; }
   .clean { color:#3fb96f; font-size:12.5px; }
   .tag { background:#2a2118; color:#e8b34b; border-radius:6px; padding:2px 8px; font-size:12px; }
+  .mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; }
   a { color:#6ea8fe; }
 </style>
 </head>
@@ -31,54 +32,64 @@
 <p class="muted">A Solana long-tail research agent that scans, scores — and then
 <strong>grades its own calls in public</strong>. Data: CoinGecko API. Research aid, not financial advice.</p>
 <div class="chips">
-  <span class="chip">Last scan: 2026-12-09T10:31:37.538097+00:00 UTC</span>
-  <span class="chip">Candidates: 64</span>
-  <span class="chip">🚩 Flagged: 30</span>
-  <span class="chip">SOL: $60.66</span>
-  <span class="chip">Snapshots archived: 192 · rounds: 3</span>
+  <span class="chip">Last scan: 2026-12-10T00:45:57.410085+00:00 UTC</span>
+  <span class="chip">Candidates: 254</span>
+  <span class="chip">🚩 Flagged: 35</span>
+  <span class="chip">SOL: $61.71</span>
+  <span class="chip">Snapshots archived: 7589 · rounds: 35</span>
 </div>
 
 <section>
-<h2>⭐ Top of the latest scan</h2>
+<h2>⭐ Top opportunities — unflagged only</h2>
 <div class="card">
 <table>
-<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th></tr>
-<tr><td>ALM / SOL</td><td class='score'>59</td><td>$0.000803114</td><td><span class="pos">+781.2%</span></td><td>$2.8M</td><td>$61K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">HIGH_CHURN</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>ETCHY / SOL</td><td class='score'>59</td><td>$0.00342216</td><td><span class="pos">+35.8%</span></td><td>$763K</td><td>$170K</td><td><span class="clean">✓ clean</span></td></tr>
-<tr><td>Portal (PORTAL)</td><td class='score'>59</td><td>$0.0179551</td><td><span class="pos">+38.0%</span></td><td>$58.9M</td><td>—</td><td><span class="clean">✓ clean</span></td></tr>
-<tr><td>CLAUDIA / SOL</td><td class='score'>57</td><td>$0.0150073</td><td><span class="pos">+19.4%</span></td><td>$1.4M</td><td>$571K</td><td><span class="clean">✓ clean</span></td></tr>
-<tr><td>RUMORS / SOL</td><td class='score'>55</td><td>$5.65408e-05</td><td><span class="pos">+128.2%</span></td><td>$3.0M</td><td>$18K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>Ethena (ENA)</td><td class='score'>55</td><td>$0.103988</td><td><span class="pos">+15.1%</span></td><td>$833.2M</td><td>—</td><td><span class="clean">✓ clean</span></td></tr>
-<tr><td>SPCX / USDC</td><td class='score'>53</td><td>$131.897</td><td><span class="pos">+0.2%</span></td><td>$3.9M</td><td>$2.3M</td><td><span class="clean">✓ clean</span></td></tr>
-<tr><td>ApeCoin (APE)</td><td class='score'>52</td><td>$0.0422427</td><td><span class="neg">-4.2%</span></td><td>$40.5M</td><td>—</td><td><span class="clean">✓ clean</span></td></tr>
-<tr><td>LAURA / WBTC</td><td class='score'>51</td><td>$0.000266625</td><td><span class="neg">-24.1%</span></td><td>$514K</td><td>$48K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span></td></tr>
-<tr><td>STONK / SOL</td><td class='score'>51</td><td>$0.0603753</td><td><span class="pos">+6.5%</span></td><td>$865K</td><td>$475K</td><td><span class="clean">✓ clean</span></td></tr>
+<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
+<tr><td>ApeCoin (APE)</td><td class='score'>57</td><td>$0.0480853</td><td><span class="pos">+16.9%</span></td><td>$57.6M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>FIGHT (FIGHT)</td><td class='score'>53</td><td>$0.0279774</td><td><span class="pos">+16.4%</span></td><td>$48.6M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Portal (PORTAL)</td><td class='score'>52</td><td>$0.0177224</td><td><span class="pos">+4.5%</span></td><td>$39.3M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Starknet (STRK)</td><td class='score'>51</td><td>$0.0430232</td><td><span class="neg">-13.6%</span></td><td>$229.0M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Bubblemaps (BMT)</td><td class='score'>51</td><td>$0.0137549</td><td><span class="pos">+6.2%</span></td><td>$18.8M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Robinhood xStock (HOODX)</td><td class='score'>51</td><td>$74.76</td><td><span class="pos">+8.4%</span></td><td>$11.3M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Solayer (LAYER)</td><td class='score'>50</td><td>$0.0343636</td><td><span class="pos">+4.0%</span></td><td>$13.1M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Vine (VINE)</td><td class='score'>50</td><td>$0.00696952</td><td><span class="pos">+5.2%</span></td><td>$11.9M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Coinbase xStock (COINX)</td><td class='score'>50</td><td>$108.04</td><td><span class="pos">+10.0%</span></td><td>$10.8M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr><td>Micron Technology (Backpack Securities) (MU)</td><td class='score'>50</td><td>$740.52</td><td><span class="pos">+11.9%</span></td><td>$9.7M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
 </table>
-<p class="muted">Any risk flag caps the score at 59 — excitement never outranks safety.</p>
+<p class="muted">Flagged pools never appear on this board, whatever their
+score — they live on the risk board below. Any risk flag caps the score
+at 59.</p>
 </div>
 </section>
 
 <section>
-<h2>🚩 Risk board</h2>
+<h2>🚩 Risk board — flagged pools</h2>
 <div class="card">
 <table>
-<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Flags</th></tr>
-<tr><td>ALM / SOL</td><td class='score'>59</td><td>$0.000803114</td><td><span class="pos">+781.2%</span></td><td>$2.8M</td><td>$61K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">HIGH_CHURN</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>PQM / SOL</td><td class='score'>29</td><td>$1.87018e-09</td><td><span class="neg">-97.6%</span></td><td>$71</td><td>$1</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>RUMORS / SOL</td><td class='score'>55</td><td>$5.65408e-05</td><td><span class="pos">+128.2%</span></td><td>$3.0M</td><td>$18K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>Poppy / SOL</td><td class='score'>48</td><td>$7.2253e-05</td><td><span class="neg">-69.6%</span></td><td>$496K</td><td>$20K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span></td></tr>
-<tr><td>SATINU / SOL</td><td class='score'>45</td><td>$2.2609e-06</td><td><span class="neg">-99.6%</span></td><td>$461K</td><td>$2K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span></td></tr>
-<tr><td>Injeolmi / SOL</td><td class='score'>45</td><td>$3.59133e-06</td><td><span class="pos">+62.9%</span></td><td>$3K</td><td>$2K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>BITCAT / SOL</td><td class='score'>40</td><td>$0.000268902</td><td><span class="neg">-2.4%</span></td><td>$1.5M</td><td>$36K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>SXSN / SOL</td><td class='score'>12</td><td>$5.17539e-07</td><td><span class="neg">-71.4%</span></td><td>$372</td><td>$613</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>TAP / SOL</td><td class='score'>11</td><td>$3.45049e-07</td><td><span class="neg">-80.1%</span></td><td>$167</td><td>$283</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>MAYHEM / SOL</td><td class='score'>6</td><td>$6.8525e-07</td><td><span class="neg">-60.9%</span></td><td>$122</td><td>$823</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>GNB / SOL</td><td class='score'>6</td><td>$2.37466e-07</td><td><span class="neg">-86.0%</span></td><td>$37</td><td>$192</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">BRAND_NEW</span></td></tr>
-<tr><td>pikachu / SOL</td><td class='score'>4</td><td>$6.42102e-07</td><td><span class="neg">-57.6%</span></td><td>$10</td><td>$843</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">BRAND_NEW</span></td></tr>
+<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Flags</th><th>On-chain</th></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo">TWO / SOL</a><br><span class="muted mono">HdngvFTYVL…</span></td><td class='score'>52</td><td>$0.000896979</td><td><span class="pos">+3224.6%</span></td><td>$2.8M</td><td>$76K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">HIGH_CHURN</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 22% GT 77</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ">LDR / SOL</a><br><span class="muted mono">BwmG7qfCbc…</span></td><td class='score'>44</td><td>$0.000137547</td><td><span class="pos">+504.4%</span></td><td>$926K</td><td>$25K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 27% GT 72</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH">JOSE / SOL</a><br><span class="muted mono">DooKsMJL13…</span></td><td class='score'>42</td><td>$4.34225e-05</td><td><span class="pos">+62.9%</span></td><td>$744K</td><td>$14K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 38% GT 66</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi">LIANG / SOL</a><br><span class="muted mono">J7SLUMCEDc…</span></td><td class='score'>41</td><td>$0.000181428</td><td><span class="neg">-52.3%</span></td><td>$485K</td><td>$33K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 28% GT 71</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/DLvbqSY8HemtmBwBWu3nXEh6vReb4EyGL1aqzBboPtv6">mayhem / SOL</a><br><span class="muted mono">DLvbqSY8He…</span></td><td class='score'>29</td><td>$1.12209e-07</td><td><span class="neg">-93.5%</span></td><td>$627</td><td>$123</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/6WYi8LQsEuv5jrqAnaWqfq26X1hxifH8KNeESg6J5nvC">QEPE / WBTC</a><br><span class="muted mono">6WYi8LQsEu…</span></td><td class='score'>51</td><td>$7.89881e-06</td><td><span class="pos">+113.3%</span></td><td>$7K</td><td>$5K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>GT 2</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn">QI / SOL</a><br><span class="muted mono">cb4GFRgEit…</span></td><td class='score'>40</td><td>$0.000355244</td><td><span class="neg">-28.0%</span></td><td>$109K</td><td>$67K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 28% GT 69</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc">FUNNY / SOL</a><br><span class="muted mono">DNbigxWkHf…</span></td><td class='score'>36</td><td>$0.000404289</td><td><span class="pos">+6.5%</span></td><td>$50K</td><td>$42K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 35% GT 61</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb">RUMORS / SOL</a><br><span class="muted mono">FktzPPXejb…</span></td><td class='score'>29</td><td>$2.3887e-05</td><td><span class="neg">-90.2%</span></td><td>$1.3M</td><td>$12K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span></td><td>—</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/DMNnHyjFMfDymqgFo9jtSazVGXSYiW7W3pjnH9vVZQ4p">kik / SOL</a><br><span class="muted mono">DMNnHyjFMf…</span></td><td class='score'>26</td><td>$1.72796e-06</td><td><span class="neg">-38.4%</span></td><td>$3K</td><td>$2K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/ESKNRYkiGfNCgsxpEhhCqFKex2YJBAFM42nkLfeTg1t4">RETARD / SOL</a><br><span class="muted mono">ESKNRYkiGf…</span></td><td class='score'>18</td><td>$2.02955e-06</td><td><span class="pos">+0.9%</span></td><td>$2K</td><td>$2K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr><td><a href="https://www.geckoterminal.com/solana/pools/EYmXyXGx431k2XBGurzanZZPHJ3NuYJeLm9rT7tRsDok">KITKAT / SOL</a><br><span class="muted mono">EYmXyXGx43…</span></td><td class='score'>13</td><td>$4.38275e-07</td><td><span class="neg">-70.2%</span></td><td>$302</td><td>$412</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
 </table>
 </div>
 </section>
 
+
+<section>
+<h2>🧠 Analyst notes</h2>
+<div class="card">
+<p class="muted">Mode: external analyst notes (analyst_notes.json)</p>
+<p><strong>ApeCoin (APE)</strong> — ApeCoin is the highest-scoring clean candidate this round at 57/100, on $52.3M of 24h volume and a +15.4% 24h move against a $46.2M market cap, with a full 25/25 volume subscore and the joint-best liquidity subscore of the clean group (17/25). The weakness is momentum at just 3/30, so this reads as a liquid large-cap drifting up on volume rather than a breakout forming. Blind spot: as a market-feed entry it carries no pool liquidity, pool age, or on-chain mint/freeze and holder-concentration checks, so &#x27;clean&#x27; means no engine flag fired, not verified on-chain safety.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 57/100 (momentum 3, volume 25, liquidity 17, age 12); 24h change +15.45%; 24h volume $52,341,046; market cap $46,201,507; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0462; SOL $61.90</div><p><strong>FIGHT (FIGHT)</strong> — FIGHT scores 54/100 with no flags, posting the strongest 24h move of the clean group at +21.3% on $49.1M of 24h volume and the largest market cap of the four at $59.2M. Its momentum subscore is only 4/30, so the gain looks more like a one-day volume spike than a sustained trend, and the volume subscore (21/25) is the weakest of the clean picks. Like the other market-feed names, it has no pool-level liquidity, age, or on-chain authority and holder checks in this scan, so the clean label is thinner than it looks.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 54/100 (momentum 4, volume 21, liquidity 17, age 12); 24h change +21.35%; 24h volume $49,102,401; market cap $59,226,878; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0289; SOL $61.90</div><p><strong>Portal (PORTAL)</strong> — Portal scores 54/100 with no flags, on a full 25/25 volume subscore from $41.7M of 24h volume and a +12.9% 24h move at a $16.4M market cap — the second-smallest cap of the clean group, so the same volume moves it further. The catch is momentum at 3/30: the volume is real but the price is not accelerating with it, which is the profile of a name being traded, not one breaking out. As a market-feed entry there are no pool liquidity, pool age, or on-chain mint/freeze and top-10 holder checks, so treat &#x27;no flags&#x27; as &#x27;no signal either way&#x27; on token safety.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 54/100 (momentum 3, volume 25, liquidity 14, age 12); 24h change +12.92%; 24h volume $41,707,288; market cap $16,414,840; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0184; SOL $61.90</div><p><strong>Bubblemaps (BMT)</strong> — Bubblemaps rounds out the clean top four at 52/100, with $23.3M of 24h volume, a full 25/25 volume subscore, and the smallest market cap of the group at $11.0M. Its +9.6% 24h move is the weakest price action among the clean picks and momentum is only 2/30, the weakest of the four, so there is little evidence of a trend forming — this is volume without direction. As with the other three, the scan has no pool liquidity, pool age, or on-chain checks for it, so the absence of flags is a data gap as much as a clean bill of health.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 52/100 (momentum 2, volume 25, liquidity 13, age 12); 24h change +9.64%; 24h volume $23,304,204; market cap $10,952,417; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0140; SOL $61.90</div><p><strong>TWO / SOL</strong> — TWO carries the most flags in the scan — seven — and is the single most dangerous-looking candidate: only $57,561 of liquidity against $2.26M of 24h volume (39.3x churn), a pool just 9.6 hours old, and a +2,025.9% 24h move that is already reversing at -17.5% in the last hour. Both mint and freeze authorities are still active on-chain, so the creator can dilute supply and freeze sellers, and the top 10 holders control 22.5% of supply across only 2,815 holders. Its score is only 35/100 despite the 20x gain, which is the engine correctly refusing to reward a thin, brand-new, authority-active pool.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 35/100 (momentum 11, volume 8, liquidity 6, age 10); flags THIN_LIQUIDITY, OVERHEATED, HIGH_CHURN, HOURLY_CHURN, BRAND_NEW, MINT_AUTHORITY_ACTIVE, FREEZE_AUTHORITY_ACTIVE</div><div class="muted">source: Same scan: liquidity $57,561; 24h volume $2,263,566; vol/liq 39.33; age 9.59h; 24h change +2,025.95%; 6h change +210.01%; 1h change -17.46%; buys 28,691 / sells 23,270; tx 51,961</div><div class="muted">source: CoinGecko token info via checks: mint_authority_active true, freeze_authority_active true, cg_top10_share 0.2249, gt_score 77.40, holders 2,815, dev_holding_pct 0.04</div><p><strong>LIANG / SOL</strong> — LIANG is the scan&#x27;s outright crash case at 39/100 with five flags: -69.8% over 24h, -21.0% over 6h and still -9.8% in the last hour, so the fall is ongoing rather than a completed flush. The pool holds only $30,157 of liquidity against $522,163 of 24h volume (17.3x churn), and at 164.6 hours old this is not a newborn — it is an established pool bleeding out. Mint and freeze authorities are both active and the top 10 hold 27.9% of supply, so the remaining holders are exposed to a creator who can still mint and freeze.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 39/100 (momentum 0, volume 15, liquidity 4, age 20); flags THIN_LIQUIDITY, CRASH, HIGH_CHURN, MINT_AUTHORITY_ACTIVE, FREEZE_AUTHORITY_ACTIVE</div><div class="muted">source: Same scan: liquidity $30,157; 24h volume $522,163; vol/liq 17.32; age 164.63h; 24h change -69.79%; 6h change -20.98%; 1h change -9.83%; buys 6,004 / sells 5,563; tx 11,567</div><div class="muted">source: CoinGecko token info via checks: mint_authority_active true, freeze_authority_active true, cg_top10_share 0.2786, gt_score 71.43, holders 1,701, dev_holding_pct 0.14</div><p><strong>JOSE / SOL</strong> — JOSE has the lowest score of the flagged group at 20/100 with five flags, on just $11,612 of liquidity against $719,270 of 24h volume — a 61.9x vol/liq ratio, so any exit moves the price violently. The +53.7% 24h print is misleading: the last 6 hours are -16.2% and the last hour alone is -31.0%, the exact momentum divergence the engine flagged, on a pool only 11.8 hours old. On-chain checks did not run for this pool in this scan, so mint/freeze authority and top-10 concentration are unknown — the risk is unpriced, not absent.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 20/100 (momentum 1, volume 8, liquidity 1, age 10); flags THIN_LIQUIDITY, HIGH_CHURN, MOMENTUM_DIVERGENCE, HOURLY_CHURN, BRAND_NEW</div><div class="muted">source: Same scan: liquidity $11,612; 24h volume $719,270; vol/liq 61.94; age 11.76h; 24h change +53.72%; 6h change -16.19%; 1h change -31.01%; buys 14,146 / sells 10,806; tx 24,952; checks null — no mint/freeze or holder data in this scan</div><p><strong>RUMORS / SOL</strong> — RUMORS shows the most extreme churn in the scan: $3.44M of 24h volume against just $19,676 of liquidity, a 174.6x vol/liq ratio, on a pool only 24.0 hours old. The 92,886 transactions in 24h (50,857 buys vs 42,029 sells) look active, but the price has already turned — +116.1% over 24h against -59.1% over 6h and -38.8% in the last hour — so the crowd is exiting into almost no depth. On-chain checks did not run for this pool in this scan, so mint/freeze authority and top-10 concentration are unknown; treat it as a collapsing momentum trade, never a hold.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 30/100 (momentum 10, volume 8, liquidity 2, age 10); flags THIN_LIQUIDITY, HIGH_CHURN, MOMENTUM_DIVERGENCE, BRAND_NEW</div><div class="muted">source: Same scan: liquidity $19,676; 24h volume $3,435,091; vol/liq 174.58; age 23.98h; 24h change +116.08%; 6h change -59.12%; 1h change -38.75%; buys 50,857 / sells 42,029; tx 92,886; checks null — no mint/freeze or holder data in this scan</div>
+</div>
+</section>
 
 <section>
 <h2>📇 Report Card — the agent, graded</h2>
@@ -88,8 +99,8 @@ snapshot 24h and 72h later by re-pricing the exact pools. No snapshot has
 matured yet, so there is nothing honest to grade — and this page will not
 invent numbers.</p>
 <ul>
-<li>Snapshot entries archived: <strong>192</strong>
-across <strong>3</strong> scan round(s)</li>
+<li>Snapshot entries archived: <strong>7589</strong>
+across <strong>35</strong> scan round(s)</li>
 <li>First snapshot: 2026-12-09T10:26:01.382485+00:00</li>
 <li>First 24h reconciliation matures: <strong>2026-12-10T10:26:01.382485+00:00 UTC</strong></li>
 </ul>
@@ -123,8 +134,14 @@ Full methodology in the repo README.</p>
 </div>
 </section>
 
-<p class="muted">Generated 2026-12-09T10:31:37.551039+00:00 UTC by TailScout ·
+<p class="muted">Generated 2026-12-10T00:45:58.036848+00:00 UTC by TailScout ·
 <a href="https://github.com/luohaji595/tailscout">github.com/luohaji595/tailscout</a></p>
+<p class="muted">Data: <a href="https://www.coingecko.com">CoinGecko</a> API ·
+pool data via <a href="https://www.geckoterminal.com">GeckoTerminal</a> ·
+on-chain checks via the public Solana JSON-RPC.
+<strong>Scores and flags are TailScout's own model output — they are not
+CoinGecko fields, ratings, or endorsements.</strong> Research aid, not
+financial advice.</p>
 </div>
 </body>
 </html>
