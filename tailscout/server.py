@@ -12,7 +12,9 @@ Endpoints:
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
+import re
 import urllib.parse
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,6 +26,8 @@ from . import archive as archive_mod
 from . import blinks, checks as checks_mod, dashboard as dashboard_mod
 from . import demo as demo_mod, mcp_server, model as model_mod
 from . import reportcard, scoring as scoring_mod, solana
+
+_LOCAL_HOST_RE = re.compile(r"^(localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$", re.I)
 
 ACTIONS_CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -40,6 +44,7 @@ class _TailScoutHTTPServer(ThreadingHTTPServer):
 
     def __init__(self, server_address, RequestHandlerClass, rt: Path):
         self.rt = rt
+        self._audit_cache: dict[str, dict] = {}
         super().__init__(server_address, RequestHandlerClass)
 
 
@@ -123,10 +128,12 @@ class TailScoutHandler(BaseHTTPRequestHandler):
         return  # keep stdout/stderr clean during CLI & test runs
 
     def _base_url(self) -> str:
-        host = self.headers.get("Host")
-        if not host:
-            return ""
-        return f"http://{host}"
+        host_hdr = (self.headers.get("Host") or "").strip()
+        if host_hdr and _LOCAL_HOST_RE.match(host_hdr):
+            return f"http://{host_hdr}"
+        bound_host, bound_port = self.server.server_address[:2]
+        safe_host = "127.0.0.1" if bound_host in ("0.0.0.0", "::", "") else bound_host
+        return f"http://{safe_host}:{bound_port}"
 
     def _send_bytes(
         self,
@@ -201,25 +208,46 @@ class TailScoutHandler(BaseHTTPRequestHandler):
                 return
             is_demo = (qs.get("demo") or [""])[0] in ("1", "true", "yes")
             snap = _snapshot_for_mint(rt, mint)
-            if snap is not None and not is_demo:
-                name = snap.get("name") or mint
-                score = snap.get("score")
-                flags = list(snap.get("flags") or [])
-                slot = (snap.get("checks") or {}).get("slot")
-            elif is_demo:
+            if is_demo:
                 fx_checks = demo_mod.demo_mint_checks()(mint)
                 c_flags = [c for c, _ in checks_mod.chain_flags(fx_checks)]
                 name = mint
                 score = None
                 flags = c_flags
                 slot = fx_checks.get("slot")
+            elif snap is not None:
+                name = snap.get("name") or mint
+                score = snap.get("score")
+                flags = list(snap.get("flags") or [])
+                slot = (snap.get("checks") or {}).get("slot")
             else:
-                rpc_checks = solana.get_mint_checks(mint, include_slot=True)
+                valid_pubkey = False
+                try:
+                    valid_pubkey = len(blinks.b58decode(mint)) == 32
+                except ValueError:
+                    valid_pubkey = False
+                if valid_pubkey:
+                    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+                    fut = pool.submit(solana.get_mint_checks, mint, True)
+                    try:
+                        rpc_checks = fut.result(timeout=3.5)
+                    except (concurrent.futures.TimeoutError, Exception):
+                        rpc_checks = {"errors": ["solana RPC timed out"], "transport_error": True}
+                    finally:
+                        pool.shutdown(wait=False)
+                else:
+                    rpc_checks = {"errors": ["not a 32-byte Solana pubkey"]}
                 c_flags = [c for c, _ in checks_mod.chain_flags(rpc_checks)]
                 name = mint
                 score = None
                 flags = c_flags
                 slot = rpc_checks.get("slot")
+                cache = getattr(self.server, "_audit_cache", None)
+                if isinstance(cache, dict):
+                    cached_flags = list(c_flags)
+                    if not rpc_checks.get("valid_mint") and "UNVERIFIED" not in cached_flags:
+                        cached_flags.append("UNVERIFIED")
+                    cache[mint] = {"score": None, "flags": cached_flags, "slot": slot}
             action = blinks.build_action_get(
                 mint, name, score, flags, slot=slot, base_url=self._base_url()
             )
@@ -252,15 +280,17 @@ class TailScoutHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "JSON body must be an object"})
             return
 
-        mint = (qs.get("mint") or [body.get("mint") or ""])[0].strip()
-        if not mint:
+        raw_mint = (qs.get("mint") or [body.get("mint")])[0]
+        if not isinstance(raw_mint, str) or not raw_mint.strip():
             self._send_json(400, {"error": "missing required query parameter: mint"})
             return
+        mint = raw_mint.strip()
 
-        account = str(body.get("account") or "").strip()
-        if not account:
-            self._send_json(400, {"error": "missing required JSON field: account"})
+        raw_account = body.get("account")
+        if not isinstance(raw_account, str) or not raw_account.strip():
+            self._send_json(400, {"error": "missing required JSON field: account (string)"})
             return
+        account = raw_account.strip()
         try:
             if len(blinks.b58decode(account)) != 32:
                 self._send_json(400, {"error": "account must be a 32-byte base58 Solana pubkey"})
@@ -269,10 +299,33 @@ class TailScoutHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": f"invalid account pubkey: {e}"})
             return
 
+        # Never trust client-supplied score, flags, or slot in POST body.
         snap = _snapshot_for_mint(rt, mint)
-        score = snap.get("score") if snap else body.get("score")
-        flags = list(snap.get("flags") or []) if snap else list(body.get("flags") or [])
-        slot = (snap.get("checks") or {}).get("slot") if snap else body.get("slot")
+        if snap is not None:
+            score = snap.get("score")
+            flags = list(snap.get("flags") or [])
+            slot = (snap.get("checks") or {}).get("slot")
+        else:
+            cache = getattr(self.server, "_audit_cache", {})
+            cached = cache.get(mint) if isinstance(cache, dict) else None
+            if cached is not None:
+                score = cached.get("score")
+                flags = list(cached.get("flags") or [])
+                slot = cached.get("slot")
+            elif (qs.get("live") or [""])[0] in ("1", "true", "yes"):
+                try:
+                    audit = mcp_server.inspect_mint(mint, base_url=self._base_url())
+                    score = audit.get("score")
+                    flags = list(audit.get("flag_codes") or [])
+                    slot = audit.get("slot")
+                except Exception:
+                    score = None
+                    flags = ["UNVERIFIED"]
+                    slot = None
+            else:
+                score = None
+                flags = ["UNVERIFIED"]
+                slot = None
 
         blockhash = solana.get_latest_blockhash()
         if not blockhash:

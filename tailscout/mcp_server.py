@@ -13,7 +13,7 @@ import json
 import sys
 from typing import Any
 
-from . import blinks, checks as checks_mod, defi_checks, demo as demo_mod
+from . import agent as agent_mod, blinks, checks as checks_mod, defi_checks, demo as demo_mod
 from . import model as model_mod, scoring as scoring_mod, solana
 from .client import CoinGeckoClient, CoinGeckoError
 
@@ -33,9 +33,17 @@ def _candidate_summary(c: model_mod.Candidate) -> dict:
         "breakdown": dict(c.breakdown),
         "price_usd": c.price_usd,
         "change_h1": c.change_h1,
+        "change_h6": c.change_h6,
         "change_h24": c.change_h24,
+        "volume_h1": c.volume_h1,
+        "volume_h6": c.volume_h6,
         "volume_h24": c.volume_h24,
         "liquidity_usd": c.liquidity_usd,
+        "created_at": c.created_at.isoformat() if c.created_at else None,
+        "buys_h1": c.buys_h1,
+        "sells_h1": c.sells_h1,
+        "buys_h24": c.buys_h24,
+        "sells_h24": c.sells_h24,
         "pool_address": c.address,
         "token_address": c.token_address,
         "coin_id": c.coin_id,
@@ -164,7 +172,7 @@ def inspect_mint(
         pools_payload, pools_err = client.token_pools(mint)
     elif hasattr(client, "fixture") and isinstance(client.fixture, dict):
         matches = []
-        for key in ("trending_pools", "new_pools"):
+        for key in ("trending_pools", "new_pools", "megafilter_pools"):
             for item in (client.fixture.get(key) or {}).get("data") or []:
                 rels = item.get("relationships") or {}
                 base_id = ((rels.get("base_token") or {}).get("data") or {}).get("id", "")
@@ -200,7 +208,9 @@ def inspect_mint(
     attrs_dict = token_attrs if isinstance(token_attrs, dict) else {}
     raw_name = attrs_dict.get("name") or (top_pool.name if top_pool else mint)
     symbol = attrs_dict.get("symbol") or ""
-    display_name = f"{raw_name} ({symbol})" if symbol and symbol not in str(raw_name) else str(raw_name)
+    display_name = agent_mod.sanitize_untrusted(
+        f"{raw_name} ({symbol})" if symbol and symbol not in str(raw_name) else str(raw_name)
+    ) or mint
 
     if top_pool is not None:
         score = top_pool.score

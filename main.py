@@ -28,6 +28,7 @@ recorded fixture end to end.
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import sys
 import time
@@ -52,7 +53,7 @@ from tailscout import solana  # noqa: E402
 from tailscout import state as state_mod  # noqa: E402
 from tailscout.brief import render_brief  # noqa: E402
 from tailscout.client import CoinGeckoClient, CoinGeckoError  # noqa: E402
-from tailscout.model import Candidate, normalize  # noqa: E402
+from tailscout.model import Candidate, _parse_ts, normalize  # noqa: E402
 from tailscout.scoring import apply_additional_flags, score_all, score_candidate  # noqa: E402
 
 BRIEFS_DIR = ROOT / "briefs"
@@ -77,8 +78,16 @@ def run_scan(client, demo: bool = False):
     """One full scan: fetch all sources (degrading gracefully),
     normalize, score, then run the v5 on-chain & DeFi verification pass
     and merge its flags. Returns (ranked, sol, errors, meta)."""
-    trending, err_t = client.trending_pools()
-    new, err_n = client.new_pools()
+    trending, err_t = (
+        client.trending_pools_multi()
+        if hasattr(client, "trending_pools_multi")
+        else client.trending_pools()
+    )
+    new, err_n = (
+        client.new_pools_multi()
+        if hasattr(client, "new_pools_multi")
+        else client.new_pools()
+    )
     markets, err_m = client.solana_markets()
     sol, err_s = client.sol_price()
     mega, err_mega = client.megafilter_pools()
@@ -154,6 +163,15 @@ def publish_tracked(rt, demo: bool = False) -> bool:
     return True
 
 
+def _build_notes_for_scan(ranked, rt: Path, client, use_llm: bool,
+                          scan_started: datetime) -> dict:
+    scan_id = scan_started.strftime("%Y%m%dT%H%M%SZ")
+    kwargs: dict = {"use_llm": use_llm, "now": scan_started}
+    if "scan_id" in inspect.signature(agent_mod.build_notes).parameters:
+        kwargs["scan_id"] = scan_id
+    return agent_mod.build_notes(ranked, rt, client, **kwargs)
+
+
 def cmd_brief(args) -> int:
     is_demo = getattr(args, "demo", False)
     client = make_client(args)
@@ -163,9 +181,12 @@ def cmd_brief(args) -> int:
         print(f"error: all data sources failed: {errors}", file=sys.stderr)
         return 2
     rt = archive_mod.runtime_dir(args.runtime)
-    archive_mod.append_snapshot(rt, ranked, sol, is_demo=is_demo)
-    notes = agent_mod.build_notes(ranked, rt, client,
-                                  use_llm=not args.no_llm, now=scan_started)
+    archive_mod.append_snapshot(rt, ranked, sol, now=scan_started, is_demo=is_demo)
+    notes = _build_notes_for_scan(
+        ranked, rt, client, use_llm=not args.no_llm, scan_started=scan_started
+    )
+    if not is_demo:
+        agent_mod.write_notes(rt, notes)
     brief = render_brief(ranked, sol, errors, notes=notes)
     if is_demo:
         brief = brief.replace("# TailScout Research Brief",
@@ -248,9 +269,10 @@ def cmd_scan(args) -> int:
     if total_failure(ranked, errors):
         print(f"error: all data sources failed: {errors}", file=sys.stderr)
         return 2
-    path = archive_mod.append_snapshot(rt, ranked, sol, is_demo=is_demo)
-    notes = agent_mod.build_notes(ranked, rt, client,
-                                  use_llm=not args.no_llm, now=scan_started)
+    path = archive_mod.append_snapshot(rt, ranked, sol, now=scan_started, is_demo=is_demo)
+    notes = _build_notes_for_scan(
+        ranked, rt, client, use_llm=not args.no_llm, scan_started=scan_started
+    )
     agent_mod.write_notes(rt, notes)
     counts = reportcard.run_due_evaluations(client, rt)
     replay_res = None
@@ -376,9 +398,17 @@ def cmd_inspect(args) -> int:
             token_address=mint,
             price_usd=top_pool.get("price_usd"),
             change_h1=top_pool.get("change_h1"),
+            change_h6=top_pool.get("change_h6"),
             change_h24=top_pool.get("change_h24"),
+            volume_h1=top_pool.get("volume_h1"),
+            volume_h6=top_pool.get("volume_h6"),
             volume_h24=top_pool.get("volume_h24"),
             liquidity_usd=top_pool.get("liquidity_usd"),
+            created_at=_parse_ts(top_pool.get("created_at")),
+            buys_h1=top_pool.get("buys_h1"),
+            sells_h1=top_pool.get("sells_h1"),
+            buys_h24=top_pool.get("buys_h24"),
+            sells_h24=top_pool.get("sells_h24"),
         )
         score_candidate(cand)
     else:

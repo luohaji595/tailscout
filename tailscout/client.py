@@ -321,7 +321,7 @@ class CoinGeckoClient:
         if not coin_ids:
             return {}, None
         if self.mode == "public":
-            return {}, None
+            return {}, "simple_prices requires CoinGecko API key"
         try:
             data = self.get(
                 "/simple/price",

@@ -126,22 +126,36 @@ class TestModelV5(unittest.TestCase):
         usdc_pool = pool_fixture(name="USDC / SOL", price="1.0")
         lst_pool = pool_fixture(name="JITOSOL / SOL", price="190.0")
         stock_pool = pool_fixture(name="TSLAX / USDC", price="250.0")
+        rwa_quote_pool = pool_fixture(name="SI / NVDAx", price="1.0")
         real_pool = pool_fixture(name="BONKX / SOL", price="1.0")
         real_pool["attributes"]["address"] = "RealPool1111"
+        punch_pool = pool_fixture(name="PUNCH / SOL", price="1.0")
+        punch_pool["attributes"]["address"] = "PunchPool111"
+        punch_pool["relationships"]["base_token"]["data"]["id"] = "solana_PunchMint111"
+        test_usdc_pool = pool_fixture(name="TEST / USDC", price="1.0")
+        test_usdc_pool["attributes"]["address"] = "TestUsdcPool111"
+        test_usdc_pool["relationships"]["base_token"]["data"]["id"] = "solana_TestMint111"
+
+        self.assertTrue(model._is_pool_blocked(model.Candidate(name="SI / NVDAx", source="trending_pool")))
+        self.assertFalse(model._is_pool_blocked(model.Candidate(name="PUNCH / SOL", source="trending_pool")))
+        self.assertFalse(model._is_pool_blocked(model.Candidate(name="TEST / USDC", source="trending_pool")))
 
         same_asset_mkt = self._mkt("bonkx", "bonkx", "BonkX", price=1.05)
         diff_price_mkt = self._mkt("bonkx-other", "bonkx", "BonkX2", price=2.50)
 
         out = model.normalize(
-            {"data": [usdc_pool, lst_pool, stock_pool, real_pool]},
+            {"data": [usdc_pool, lst_pool, stock_pool, rwa_quote_pool,
+                      real_pool, punch_pool, test_usdc_pool]},
             {"data": []},
             [same_asset_mkt, diff_price_mkt],
         )
         keys = [c.key for c in out]
         self.assertIn("RealPool1111", keys)
+        self.assertIn("PunchPool111", keys)
+        self.assertIn("TestUsdcPool111", keys)
         self.assertNotIn("bonkx", keys)         # within 15% of pool -> deduped
         self.assertIn("bonkx-other", keys)      # >15% diff -> distinct asset kept
-        self.assertEqual(len(out), 2)
+        self.assertEqual(len(out), 4)
 
     def test_parse_ts_naive_z_and_invalid(self):
         dt_naive = model.parse_ts("2026-12-09T10:00:00")
@@ -264,6 +278,28 @@ class TestClientV5(unittest.TestCase):
         out, err = cl.simple_prices(["ok", "bad_nan", "bad_inf"])
         self.assertIsNone(err)
         self.assertEqual(out, {"ok": 2.5})
+
+    def test_public_simple_prices_returns_error_and_reportcard_skips(self):
+        pub = client_mod.CoinGeckoClient(public=True)
+        prices, err = pub.simple_prices(["x"])
+        self.assertEqual(prices, {})
+        self.assertTrue(err)
+
+        with tempfile.TemporaryDirectory() as td:
+            rt = Path(td)
+            now = datetime.now(timezone.utc)
+            old_ts = (now - timedelta(hours=30)).isoformat()
+            snap = {
+                "ts": old_ts, "scan_id": "s1", "key": "portal-2",
+                "name": "Portal (PORTAL)", "source": "market",
+                "coin_id": "portal-2", "price_usd": 0.02,
+                "sol_price_usd": 100.0, "score": 58, "flags": [],
+            }
+            (rt / "snapshots-20261209.jsonl").write_text(json.dumps(snap) + "\n", encoding="utf-8")
+            with mock.patch.object(pub, "sol_price", return_value=({"usd": 105.0}, None)):
+                counts = reportcard.run_due_evaluations(pub, rt, now=now)
+            self.assertEqual(counts["vanished"], 0)
+            self.assertEqual(counts["skipped"], 1)
 
 
 # ---------------------------------------------------------- 3. solana.py ---
@@ -692,8 +728,16 @@ class TestAgentV5(unittest.TestCase):
             self.assertIsNone(agent.load_notes(rt, latest_scan_ts=now_iso))
             fresh_ts = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat()
             agent.write_notes(rt, {"mode": agent.MODE_LLM, "generated_at": fresh_ts,
+                                    "scan_id": "scan-old",
                                     "notes": [{"name": "X", "text": "fresh"}]})
-            self.assertIsNotNone(agent.load_notes(rt, latest_scan_ts=now_iso))
+            self.assertIsNotNone(agent.load_notes(rt, latest_scan_ts=now_iso, latest_scan_id="scan-old"))
+            self.assertIsNone(agent.load_notes(rt, latest_scan_ts=now_iso, latest_scan_id="scan-new"))
+
+            future_ts = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
+            agent.write_notes(rt, {"mode": agent.MODE_LLM, "generated_at": future_ts,
+                                    "scan_id": "scan-new",
+                                    "notes": [{"name": "X", "text": "future"}]})
+            self.assertIsNone(agent.load_notes(rt, latest_scan_ts=now_iso, latest_scan_id="scan-new"))
 
     def test_multi_round_llm_tool_loop(self):
         c = scored(pool_fixture(name="ALPHA / SOL"))
@@ -860,7 +904,7 @@ class TestCoreReportingV5(unittest.TestCase):
             data = dashboard.build_dashboard_data(rt)
             html_out = dashboard.render_dashboard(data)
             self.assertIn("Accumulating evidence", html_out)
-            self.assertIn("Listed coins — no pool checks", html_out)
+            self.assertNotIn("Listed coins — no pool checks", html_out)
             self.assertIn("Risk board", html_out)
             self.assertIn("tc-01", html_out)
             self.assertIn("get_solana_checks", html_out)
@@ -868,6 +912,19 @@ class TestCoreReportingV5(unittest.TestCase):
             top_header = html_out.split("<div class=\"chips\">")[0]
             self.assertIn("coingecko.com", top_header)
             self.assertIn("geckoterminal.com", top_header)
+
+            # With a "market" row present, Listed coins section IS rendered
+            rows.append({
+                "ts": now, "scan_id": "s1", "key": "mktcoin", "name": "MKTCOIN (MKT)",
+                "source": "market", "coin_id": "mktcoin", "price_usd": 0.5,
+                "sol_price_usd": 140.0, "score": 50, "flags": [], "change_h24": 10.0,
+                "volume_h24": 1_000_000.0, "market_cap_usd": 5_000_000.0,
+            })
+            (rt / "snapshots-20261209.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+            html_with_market = dashboard.render_dashboard(dashboard.build_dashboard_data(rt))
+            self.assertIn("Listed coins — no pool checks", html_with_market)
+            self.assertIn("MKTCOIN", html_with_market)
 
     def test_readme_sync_ordered_markers_and_report_alignment(self):
         with tempfile.TemporaryDirectory() as td:
@@ -958,10 +1015,25 @@ class TestServersAndCliV5(unittest.TestCase):
                 act = json.loads(r.read())
                 self.assertEqual(act["type"], "action")
 
+            # Host header spoofing must NOT be reflected in action hrefs
+            host_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/actions/attest?mint=MintBlink1",
+                headers={"Host": "evil.attacker.com"},
+            )
+            with urllib.request.urlopen(host_req, timeout=5) as r:
+                self.assertEqual(r.status, 200)
+                spoof_body = r.read().decode("utf-8")
+                self.assertNotIn("evil.attacker.com", spoof_body)
+                self.assertIn(f"127.0.0.1:{port}", spoof_body)
+
             with mock.patch.object(solana, "get_latest_blockhash", return_value=bh):
+                # Client-supplied score/flags/slot spoofing must be ignored (falls back to UNVERIFIED)
                 req = urllib.request.Request(
                     f"http://127.0.0.1:{port}/api/actions/attest?mint=MintBlink1",
-                    data=json.dumps({"account": blinks.DEFAULT_FEE_PAYER}).encode(),
+                    data=json.dumps({
+                        "account": blinks.DEFAULT_FEE_PAYER,
+                        "score": 99, "flags": [], "slot": 999999,
+                    }).encode(),
                     headers={"content-type": "application/json"},
                 )
                 with urllib.request.urlopen(req, timeout=5) as r:
@@ -969,6 +1041,31 @@ class TestServersAndCliV5(unittest.TestCase):
                     tx_res = json.loads(r.read())
                     self.assertEqual(tx_res["type"], "transaction")
                     self.assertTrue(tx_res["transaction"])
+                    self.assertIn("score=na:flags=UNVERIFIED", tx_res["message"])
+                    self.assertNotIn("score=99", tx_res["message"])
+
+                # Non-iterable flags=123 must NOT raise TypeError
+                req_int_flags = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/actions/attest?mint=MintBlink1",
+                    data=json.dumps({
+                        "account": blinks.DEFAULT_FEE_PAYER, "flags": 123,
+                    }).encode(),
+                    headers={"content-type": "application/json"},
+                )
+                with urllib.request.urlopen(req_int_flags, timeout=5) as r:
+                    self.assertEqual(r.status, 200)
+
+                # Invalid bodies / accounts return clean 400 JSON
+                for bad_payload in (b"[]", b'{"account": 123}', b'{"account": "bad"}'):
+                    bad_req = urllib.request.Request(
+                        f"http://127.0.0.1:{port}/api/actions/attest?mint=MintBlink1",
+                        data=bad_payload,
+                        headers={"content-type": "application/json"},
+                    )
+                    with self.assertRaises(urllib.error.HTTPError) as cm:
+                        urllib.request.urlopen(bad_req, timeout=5)
+                    self.assertEqual(cm.exception.code, 400)
+                    cm.exception.close()
 
     def test_main_publish_guards_and_cli_subcommands(self):
         with tempfile.TemporaryDirectory() as td:
@@ -1037,7 +1134,7 @@ class TestServersAndCliV5(unittest.TestCase):
                 class FakeInspectClient:
                     mode = "public"
                     def token_info(self, a): return {"gt_score": 82.0, "mint_authority": "no", "freeze_authority": "no"}, None
-                    def token_pools(self, a, page=1): return {"data": [pool_fixture(name="INSP / SOL")]}, None
+                    def token_pools(self, a, page=1): return {"data": [pool_fixture(name="INSP / SOL", age_days=0.05)]}, None
                     def token_top_holders(self, a): return None, "n/a"
                     def pool_ohlcv(self, a, limit=24): return [], None
                 with mock.patch.object(main_mod, "CoinGeckoClient", return_value=FakeInspectClient()), \
@@ -1046,13 +1143,26 @@ class TestServersAndCliV5(unittest.TestCase):
                                                      "exit_price_impact_pct": 1.2, "roundtrip_retention_pct": 98.8}), \
                      mock.patch.object(defi_checks, "check_rugcheck_summary",
                                        return_value={"rugcheck_score": 15.0, "lp_locked_pct": 95.0, "rugcheck_risks": []}):
+                    mcp_server = importlib.import_module("tailscout.mcp_server")
+                    mcp_audit = mcp_server.inspect_mint("MintCLI111", client=FakeInspectClient())
+                    self.assertIn("BRAND_NEW", mcp_audit["flag_codes"])
                     i_args = type("A", (), {"mint": "MintCLI111", "public": True, "no_llm": True,
-                                            "json": False, "runtime": str(rt)})()
+                                            "json": True, "runtime": str(rt)})()
                     buf_insp = io.StringIO()
                     with contextlib.redirect_stdout(buf_insp):
                         self.assertEqual(main_mod.cmd_inspect(i_args), 0)
-                    self.assertIn("TailScout Mint Audit", buf_insp.getvalue())
-                    self.assertIn("INSP / SOL", buf_insp.getvalue())
+                    cli_audit = json.loads(buf_insp.getvalue())
+                    self.assertEqual(cli_audit["score"], mcp_audit["score"])
+                    self.assertIn("BRAND_NEW", cli_audit["flag_codes"])
+                    self.assertTrue(cli_audit["agent_notes"])
+                    self.assertIn("BRAND_NEW", cli_audit["agent_notes"][0]["text"])
+                    i_args_md = type("A", (), {"mint": "MintCLI111", "public": True, "no_llm": True,
+                                               "json": False, "runtime": str(rt)})()
+                    buf_insp_md = io.StringIO()
+                    with contextlib.redirect_stdout(buf_insp_md):
+                        self.assertEqual(main_mod.cmd_inspect(i_args_md), 0)
+                    self.assertIn("TailScout Mint Audit", buf_insp_md.getvalue())
+                    self.assertIn("INSP / SOL", buf_insp_md.getvalue())
 
             # Subprocess CLI checks for demo inspect, blink --post, and mcp stdio
             demo_mint = "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM"
@@ -1110,6 +1220,18 @@ class TestServersAndCliV5(unittest.TestCase):
                 self.assertEqual(rc, 0)
             self.assertEqual((ROOT / "README.md").read_text(encoding="utf-8"), readme_before)
             self.assertEqual((ROOT / "docs" / "index.html").read_text(encoding="utf-8"), docs_before)
+
+    def test_pyproject_pep517_metadata_build(self):
+        setuptools_bm = importlib.import_module("setuptools.build_meta")
+        orig_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as td:
+            try:
+                os.chdir(ROOT)
+                dist_info = setuptools_bm.prepare_metadata_for_build_wheel(td)
+            finally:
+                os.chdir(orig_cwd)
+            self.assertTrue(dist_info.startswith("tailscout-"))
+            self.assertTrue((Path(td) / dist_info / "METADATA").exists())
 
 
 if __name__ == "__main__":

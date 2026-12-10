@@ -21,8 +21,10 @@ v5 adds:
 from __future__ import annotations
 
 import html
+import inspect
 import json
 import os
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -96,7 +98,11 @@ def build_dashboard_data(rt: Path) -> dict:
     latest = latest_scan(snapshots)
     latest.sort(key=lambda r: r.get("score") or 0, reverse=True)
     scan_ts = latest[0].get("ts") if latest else None
-    notes = agent_mod.load_notes(rt, latest_scan_ts=scan_ts)
+    scan_id = latest[0].get("scan_id") if latest else None
+    load_kwargs: dict = {"latest_scan_ts": scan_ts}
+    if "latest_scan_id" in inspect.signature(agent_mod.load_notes).parameters:
+        load_kwargs["latest_scan_id"] = scan_id
+    notes = agent_mod.load_notes(rt, **load_kwargs)
     rounds = len({s.get("scan_id") for s in snapshots if s.get("scan_id")})
 
     first_ts = None
@@ -137,20 +143,23 @@ def _name_cell(r: dict) -> str:
     addr = r.get("pool_address")
     tok = r.get("token_address")
     cid = r.get("coin_id")
+    q_addr = urllib.parse.quote(str(addr), safe="") if addr else ""
+    q_tok = urllib.parse.quote(str(tok), safe="") if tok else ""
+    q_cid = urllib.parse.quote(str(cid), safe="") if cid else ""
 
     if addr:
         title = (
-            f'<a href="{GT_POOL.format(addr=_esc(addr))}" '
+            f'<a href="{GT_POOL.format(addr=_esc(q_addr))}" '
             f'target="_blank" rel="noopener">{name}</a>'
         )
     elif tok:
         title = (
-            f'<a href="{GT_TOKEN.format(addr=_esc(tok))}" '
+            f'<a href="{GT_TOKEN.format(addr=_esc(q_tok))}" '
             f'target="_blank" rel="noopener">{name}</a>'
         )
     elif cid:
         title = (
-            f'<a href="{CG_COIN.format(cid=_esc(cid))}" '
+            f'<a href="{CG_COIN.format(cid=_esc(q_cid))}" '
             f'target="_blank" rel="noopener">{name}</a>'
         )
     else:
@@ -159,20 +168,20 @@ def _name_cell(r: dict) -> str:
     links: list[str] = []
     if addr:
         links.append(
-            f'<a class="pill" href="{GT_POOL.format(addr=_esc(addr))}" '
+            f'<a class="pill" href="{GT_POOL.format(addr=_esc(q_addr))}" '
             f'target="_blank" rel="noopener">GT pool</a>'
         )
         links.append(
-            f'<a class="pill" href="{SOLSCAN_ACCOUNT.format(addr=_esc(addr))}" '
+            f'<a class="pill" href="{SOLSCAN_ACCOUNT.format(addr=_esc(q_addr))}" '
             f'target="_blank" rel="noopener">Solscan pool</a>'
         )
     if tok:
         links.append(
-            f'<a class="pill" href="{SOLSCAN_TOKEN.format(addr=_esc(tok))}" '
+            f'<a class="pill" href="{SOLSCAN_TOKEN.format(addr=_esc(q_tok))}" '
             f'target="_blank" rel="noopener">Solscan mint</a>'
         )
         links.append(
-            f'<a class="pill" href="{GT_TOKEN.format(addr=_esc(tok))}" '
+            f'<a class="pill" href="{GT_TOKEN.format(addr=_esc(q_tok))}" '
             f'target="_blank" rel="noopener">GT mint</a>'
         )
         links.append(
@@ -181,7 +190,7 @@ def _name_cell(r: dict) -> str:
         )
     if cid:
         links.append(
-            f'<a class="pill" href="{CG_COIN.format(cid=_esc(cid))}" '
+            f'<a class="pill" href="{CG_COIN.format(cid=_esc(q_cid))}" '
             f'target="_blank" rel="noopener">CoinGecko</a>'
         )
 
@@ -586,7 +595,7 @@ def _interactive_inspector_section(latest: list[dict]) -> str:
     if (typeof val === "boolean") return val;
     const s = String(val).trim().toLowerCase();
     if (!s || s === "unknown" || s === "null" || s === "none" || s === "n/a" || s === "na") return null;
-    if (s === "no" || s === "false") return false;
+    if (s === "no" || s === "false" || s === "0") return false;
     return true;
   }}
 
@@ -652,7 +661,9 @@ def _interactive_inspector_section(latest: list[dict]) -> str:
           const outAmt = Number(bq.outAmount || 0);
           if (outAmt > 0) {{
             const sellR = await fetch(JUP_QUOTE + "?inputMint=" + encodeURIComponent(mint) + "&outputMint=" + WSOL + "&amount=" + outAmt + "&slippageBps=500");
-            if (sellR.ok) {{
+            if (sellR.status === 400 || sellR.status === 404) {{
+              jup.exit_checked = true; jup.exit_routable = false;
+            }} else if (sellR.ok) {{
               const sq = await sellR.json();
               const back = Number(sq.outAmount || 0);
               jup.exit_checked = true;
@@ -758,10 +769,10 @@ def _interactive_inspector_section(latest: list[dict]) -> str:
       '<li><strong>RugCheck LP Lock / Score:</strong> ' + escHtml(ch.lp_locked_pct != null ? (ch.lp_locked_pct + '%') : '—') + ' / ' + escHtml(ch.rugcheck_score ?? '—') + '</li>' +
       '</ul>' +
       '<div class="cell-links">' +
-      '<a class="pill" href="https://solscan.io/token/' + escHtml(mint) + '" target="_blank" rel="noopener">Solscan</a> ' +
-      '<a class="pill" href="https://www.geckoterminal.com/solana/tokens/' + escHtml(mint) + '" target="_blank" rel="noopener">GeckoTerminal</a> ' +
-      '<a class="pill" href="https://rugcheck.xyz/tokens/' + escHtml(mint) + '" target="_blank" rel="noopener">RugCheck</a> ' +
-      '<a class="pill" href="https://jup.ag/swap/SOL-' + escHtml(mint) + '" target="_blank" rel="noopener">Jupiter Swap</a>' +
+      '<a class="pill" href="https://solscan.io/token/' + escHtml(encodeURIComponent(mint)) + '" target="_blank" rel="noopener">Solscan</a> ' +
+      '<a class="pill" href="https://www.geckoterminal.com/solana/tokens/' + escHtml(encodeURIComponent(mint)) + '" target="_blank" rel="noopener">GeckoTerminal</a> ' +
+      '<a class="pill" href="https://rugcheck.xyz/tokens/' + escHtml(encodeURIComponent(mint)) + '" target="_blank" rel="noopener">RugCheck</a> ' +
+      '<a class="pill" href="https://jup.ag/swap/SOL-' + escHtml(encodeURIComponent(mint)) + '" target="_blank" rel="noopener">Jupiter Swap</a>' +
       '</div>';
 
     const memoText = ("tailscout:v5:" + mint + ":score=" + (audit.score ?? "na") + ":flags=" + (flags.length ? flags.join(",") : "CLEAN") + ":slot=" + (audit.slot ?? "latest")).slice(0, 220);
@@ -930,6 +941,21 @@ def render_dashboard(data: dict) -> str:
     scan_ts = latest[0].get("ts", "—") if latest else "—"
     slot_chip = f'<span class="chip">Solana Slot: #{_esc(max_slot)}</span>' if max_slot is not None else ""
     demo_chip = '<span class="chip tag">Demo Fixture</span>' if (data.get("demo_fallback") or (latest and all(r.get("demo") for r in latest))) else ""
+    listed_section = f"""
+<section>
+<h2>🪙 Listed coins — no pool checks</h2>
+<div class="card">
+<div class="table-wrap">
+<table>
+<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
+{_top_table(listed[:10])}
+</table>
+</div>
+<p class="muted">Market-feed candidates: listed coin — no pool checks.
+No Solana pool was scanned for these, so no on-chain verification ran;
+"clean" here means no market-data flag fired, not verified safety.</p>
+</div>
+</section>""" if listed else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -1028,20 +1054,7 @@ first): they carry a token address and can pass on-chain verification.</p>
 </div>
 </section>
 
-<section>
-<h2>🪙 Listed coins — no pool checks</h2>
-<div class="card">
-<div class="table-wrap">
-<table>
-<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
-{_top_table(listed[:10])}
-</table>
-</div>
-<p class="muted">Market-feed candidates: listed coin — no pool checks.
-No Solana pool was scanned for these, so no on-chain verification ran;
-"clean" here means no market-data flag fired, not verified safety.</p>
-</div>
-</section>
+{listed_section}
 
 <section>
 <h2>🚩 Risk board — flagged pools</h2>

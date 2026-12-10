@@ -13,6 +13,7 @@ Builds:
 from __future__ import annotations
 
 import base64
+import urllib.parse
 
 MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
 DEFAULT_FEE_PAYER = "11111111111111111111111111111111"
@@ -107,6 +108,7 @@ def build_action_get(mint: str, name: str, score: int | None,
                      base_url: str = "") -> dict:
     """Solana Actions v2 GET metadata, risk-gated on audit flags."""
     prefix = base_url.rstrip("/")
+    enc_mint = urllib.parse.quote(str(mint or ""), safe="")
     risk_status = "HIGH RISK — FLAGGED" if flags else "CLEAN — VERIFIED"
     flag_str = ", ".join(flags) if flags else "No risk flags fired"
     sc_txt = f"{score}/100" if score is not None else "N/A"
@@ -130,7 +132,7 @@ def build_action_get(mint: str, name: str, score: int | None,
                         f"⚠ Anchor Risk Receipt ({len(flags)} flags)"
                         if flags else f"✓ Anchor Clean Audit ({sc_txt})"
                     ),
-                    "href": f"{prefix}/api/actions/attest?mint={mint}",
+                    "href": f"{prefix}/api/actions/attest?mint={enc_mint}",
                 }
             ]
         },
@@ -139,6 +141,6 @@ def build_action_get(mint: str, name: str, score: int | None,
             "score": score,
             "flags": flags,
             "safe_to_swap_default": len(flags) == 0,
-            "jupiter_swap_url": f"https://jup.ag/swap/SOL-{mint}",
+            "jupiter_swap_url": f"https://jup.ag/swap/SOL-{enc_mint}",
         },
     }

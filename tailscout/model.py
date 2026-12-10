@@ -252,11 +252,17 @@ def _pool_base_symbol(name: str) -> str:
 
 
 def _is_pool_blocked(c: Candidate) -> bool:
-    sym = _pool_base_symbol(c.name)
-    if sym in STABLECOIN_SYMBOLS or sym in BLOCKED_SYMBOLS or sym in BLUECHIP_SYMBOLS:
+    parts = [p.strip().upper() for p in (c.name or "").split("/") if p.strip()]
+    base_sym = parts[0] if parts else _pool_base_symbol(c.name)
+    if base_sym in STABLECOIN_SYMBOLS or base_sym in BLOCKED_SYMBOLS or base_sym in BLUECHIP_SYMBOLS:
         return True
-    if _looks_blocked(c.name, sym, "", c.price_usd):
+    if _looks_blocked(c.name, base_sym, "", c.price_usd):
         return True
+    for quote_sym in parts[1:]:
+        if quote_sym in BLOCKED_SYMBOLS or quote_sym in LST_SYMBOLS:
+            return True
+        if _looks_blocked(quote_sym, quote_sym, "", None):
+            return True
     return False
 
 

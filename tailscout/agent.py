@@ -13,7 +13,7 @@ Implements a multi-step tool-calling research & verification pipeline over
 Three analyst modes, all producing the exact same grounded note shape plus
 a verifiable `trace` of executed tool calls (`call_id` + source + slot):
   1. EXTERNAL notes (`analyst_notes.json`, protected by 90m freshness guard)
-  2. LLM tool-calling agent (supports OpenAI-compatible, Gemini, Anthropic)
+  2. LLM tool-calling agent (supports OpenAI-compatible and Gemini)
   3. Grounded deterministic planner (`MODE_TEMPLATE`, executes all tools and
      cross-checks RPC vs CoinGecko vs Jupiter vs historical memory with zero
      hardcoded source misattributions)
@@ -236,7 +236,11 @@ def _tool_get_solana_checks(ctx: ToolContext, token_address: str) -> dict:
 
 def _tool_check_exit_liquidity(ctx: ToolContext, token_address: str) -> dict:
     c = ctx.by_token.get(token_address)
-    if c is not None and c.checks and "exit_checked" in c.checks:
+    if c is not None and c.checks and (
+        "exit_checked" in c.checks
+        or c.checks.get("rugcheck_score") is not None
+        or c.checks.get("lp_locked_pct") is not None
+    ):
         return {
             "token_address": token_address,
             "exit_checked": c.checks.get("exit_checked"),
@@ -245,7 +249,7 @@ def _tool_check_exit_liquidity(ctx: ToolContext, token_address: str) -> dict:
             "roundtrip_retention_pct": c.checks.get("roundtrip_retention_pct"),
             "lp_locked_pct": c.checks.get("lp_locked_pct"),
             "rugcheck_score": c.checks.get("rugcheck_score"),
-            "rugcheck_risks": [r.get("name") for r in (c.checks.get("rugcheck_risks") or [])],
+            "rugcheck_risks": [r.get("name") for r in (c.checks.get("rugcheck_risks") or []) if isinstance(r, dict)],
             "source": "Jupiter v1 Swap Quote + RugCheck summary",
         }
     if not token_address:
@@ -357,7 +361,7 @@ def openai_tool_schemas() -> list[dict]:
 # -- Multi-provider LLM transport -------------------------------------------
 
 def llm_config() -> dict | None:
-    """Detect configured LLM provider (OpenAI-compatible, Gemini, or Anthropic)."""
+    """Detect configured LLM provider (OpenAI-compatible or Gemini)."""
     load_dotenv()
     base = os.environ.get("LLM_BASE_URL", "").rstrip("/")
     key = os.environ.get("LLM_API_KEY", "")
@@ -418,6 +422,17 @@ def _extract_paragraph(text: str, name: str) -> str:
     return ""
 
 
+def _trace_matches_candidate(trace_entry: dict, c) -> bool:
+    if not trace_entry.get("ok"):
+        return False
+    if trace_entry.get("tool") == "get_track_record_memory":
+        return True
+    args = trace_entry.get("args") or {}
+    arg_vals = {str(v) for v in args.values() if v}
+    targets = {x for x in (c.key, c.token_address, c.address) if x}
+    return bool(arg_vals & targets)
+
+
 def run_llm_analysis(ctx: ToolContext, shortlist: list) -> list[dict] | None:
     """Multi-step tool-calling agent loop over verified shortlist + memory."""
     cfg = llm_config()
@@ -457,18 +472,27 @@ def run_llm_analysis(ctx: ToolContext, shortlist: list) -> list[dict] | None:
                 paras = [_extract_paragraph(text, c.name) for c in shortlist]
                 if not any(paras):
                     paras[0] = text
-                executed_cites = [
+                session_cites = [
                     f"{t['call_id']} ({t['tool']} -> {t['source']})"
                     for t in ctx.trace if t.get("ok")
                 ]
-                return [{
-                    "name": c.name,
-                    "key": c.key,
-                    "text": para,
-                    "citations": executed_cites or [
-                        "LLM direct synthesis (0 external tools invoked)"
-                    ],
-                } for c, para in zip(shortlist, paras) if para]
+                out = []
+                for c, para in zip(shortlist, paras):
+                    if not para:
+                        continue
+                    cand_cites = [
+                        f"{t['call_id']} ({t['tool']} -> {t['source']})"
+                        for t in ctx.trace if _trace_matches_candidate(t, c)
+                    ]
+                    out.append({
+                        "name": c.name,
+                        "key": c.key,
+                        "text": para,
+                        "citations": cand_cites or session_cites or [
+                            "LLM direct synthesis (0 external tools invoked)"
+                        ],
+                    })
+                return out
             messages.append(msg)
             for call in calls:
                 fn = call.get("function") or {}
@@ -559,13 +583,22 @@ def _candidate_solana_checks(ctx: ToolContext, c) -> dict:
     return sc_res
 
 
+def _has_cached_defi(checks: dict | None) -> bool:
+    ch = checks or {}
+    return (
+        "exit_checked" in ch
+        or ch.get("rugcheck_score") is not None
+        or ch.get("lp_locked_pct") is not None
+    )
+
+
 def _candidate_exit_checks(ctx: ToolContext, c) -> dict:
     if c.token_address:
         prev = ctx.by_token.get(c.token_address)
-        if prev is None or "exit_checked" not in (prev.checks or {}):
+        if prev is None or not _has_cached_defi(prev.checks):
             ctx.by_token[c.token_address] = c
         ex_res = call_tool(ctx, "check_exit_liquidity", {"token_address": c.token_address})
-        if "exit_checked" in (c.checks or {}):
+        if _has_cached_defi(c.checks):
             direct = _exit_from_candidate(c)
             direct["call_id"] = ex_res.get("call_id", "jup")
             return direct
@@ -573,6 +606,34 @@ def _candidate_exit_checks(ctx: ToolContext, c) -> dict:
     ex_res = _exit_from_candidate(c)
     ex_res["call_id"] = ctx.record_trace("check_exit_liquidity", {"token_address": ""}, ex_res)
     return ex_res
+
+
+def _append_exit_evidence(ctx: ToolContext, c, text: str, cites: list[str]) -> str:
+    if not _has_cached_defi(c.checks):
+        return text
+    ex_res = _candidate_exit_checks(ctx, c)
+    imp = ex_res.get("exit_price_impact_pct")
+    ret = ex_res.get("roundtrip_retention_pct")
+    lp = ex_res.get("lp_locked_pct")
+    rc = ex_res.get("rugcheck_score")
+    parts = [f"routable={ex_res.get('exit_routable')}", f"impact={imp}%", f"retention={ret}%"]
+    if lp is not None:
+        parts.append(f"LP locked={lp:.0f}%")
+    if rc is not None:
+        parts.append(f"RugCheck={rc}")
+    cites.append(f"[{ex_res.get('call_id', 'jup')}] Jupiter v1 + RugCheck: {', '.join(parts)}")
+    if ex_res.get("exit_routable") and imp is not None:
+        text += f" Exitability: Jupiter round-trip impact {imp:.2f}%."
+    elif ex_res.get("exit_checked") and ex_res.get("exit_routable") is False:
+        text += " Exitability: Jupiter found NO swap exit route."
+    if lp is not None or rc is not None:
+        rc_bits = []
+        if lp is not None:
+            rc_bits.append(f"LP locked {lp:.0f}%")
+        if rc is not None:
+            rc_bits.append(f"RugCheck score {rc}")
+        text += f" Security: {', '.join(rc_bits)}."
+    return text
 
 
 def deterministic_notes(ranked: list, limit: int = 5,
@@ -614,16 +675,7 @@ def deterministic_notes(ranked: list, limit: int = 5,
                 f"mint {auth_word}, freeze {freeze_word}, top-10 share {share_txt}"
             )
             text += f" On-chain: mint authority {auth_word}, freeze {freeze_word}, top-10 holder share {share_txt}."
-            if c.checks.get("exit_checked"):
-                ex_res = _candidate_exit_checks(ctx, c)
-                imp = ex_res.get("exit_price_impact_pct")
-                ret = ex_res.get("roundtrip_retention_pct")
-                cites.append(
-                    f"[{ex_res.get('call_id', 'jup')}] Jupiter v1 + RugCheck: "
-                    f"routable={ex_res.get('exit_routable')}, impact={imp}%, retention={ret}%"
-                )
-                if ex_res.get("exit_routable") and imp is not None:
-                    text += f" Exitability: Jupiter round-trip impact {imp:.2f}%."
+        text = _append_exit_evidence(ctx, c, text, cites)
         cites.append(mem_cite)
         notes.append({"name": c.name, "key": c.key, "text": text, "citations": cites})
 
@@ -642,6 +694,7 @@ def deterministic_notes(ranked: list, limit: int = 5,
         if c.checks and c.checks.get("authority_source"):
             sc_res = _candidate_solana_checks(ctx, c)
             cites.append(f"[{sc_res.get('call_id', 'sc')}] {sc_res.get('source')}")
+        text = _append_exit_evidence(ctx, c, text, cites)
         notes.append({"name": c.name, "key": c.key, "text": text, "citations": cites})
     return notes
 
@@ -695,14 +748,18 @@ def _load_external(rt: Path, now: datetime | None = None) -> dict | None:
 
 
 def build_notes(ranked: list, rt: Path, client=None,
-                use_llm: bool = True, now: datetime | None = None) -> dict:
+                use_llm: bool = True, now: datetime | None = None,
+                scan_id: str | None = None) -> dict:
     """Assemble the analyst section + tool-call trace for this scan."""
     now = now or datetime.now(timezone.utc)
     external = _load_external(rt, now=now)
-    if external is not None:
+    if external is not None and not (
+        scan_id and external.get("scan_id") and external.get("scan_id") != scan_id
+    ):
         return {
             "mode": MODE_EXTERNAL,
             "generated_at": now.isoformat(),
+            "scan_id": scan_id,
             "source_generated_at": external["generated_at"],
             "source_scan_id": external["scan_id"],
             "notes": external["notes"],
@@ -716,6 +773,7 @@ def build_notes(ranked: list, rt: Path, client=None,
             return {
                 "mode": MODE_LLM,
                 "generated_at": now.isoformat(),
+                "scan_id": scan_id,
                 "notes": notes,
                 "trace": ctx.trace,
             }
@@ -723,6 +781,7 @@ def build_notes(ranked: list, rt: Path, client=None,
     return {
         "mode": MODE_TEMPLATE,
         "generated_at": now.isoformat(),
+        "scan_id": scan_id,
         "notes": det_notes,
         "trace": ctx.trace,
     }
@@ -738,14 +797,18 @@ def write_notes(rt: Path, payload: dict) -> Path:
 
 
 def load_notes(rt: Path, now: datetime | None = None,
-               latest_scan_ts: str | None = None) -> dict | None:
-    """Load fresh external notes, or fallback to agent-notes.json (checking age vs scan)."""
+               latest_scan_ts: str | None = None,
+               latest_scan_id: str | None = None) -> dict | None:
+    """Load fresh external notes, or fallback to agent-notes.json (checking scan_id & age vs scan)."""
     external = _load_external(rt, now=now)
-    if external is not None:
+    if external is not None and not (
+        latest_scan_id and external.get("scan_id") and external.get("scan_id") != latest_scan_id
+    ):
         return {
             "mode": MODE_EXTERNAL,
             "notes": external["notes"],
             "generated_at": external["generated_at"],
+            "scan_id": external.get("scan_id"),
             "source_generated_at": external["generated_at"],
             "source_scan_id": external["scan_id"],
             "trace": [],
@@ -755,10 +818,15 @@ def load_notes(rt: Path, now: datetime | None = None,
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(data, dict) and data.get("notes"):
-                ref = _parse_iso(latest_scan_ts)
-                gen = _parse_iso(data.get("generated_at"))
-                if ref is not None and gen is not None:
-                    if ref - gen > EXTERNAL_NOTES_MAX_AGE:
+                if latest_scan_id and data.get("scan_id") and data.get("scan_id") != latest_scan_id:
+                    return None
+                if latest_scan_ts is not None:
+                    ref = _parse_iso(latest_scan_ts)
+                    gen = _parse_iso(data.get("generated_at"))
+                    if ref is None or gen is None:
+                        return None
+                    age = ref - gen
+                    if not (-EXTERNAL_NOTES_MAX_SKEW <= age <= EXTERNAL_NOTES_MAX_AGE):
                         return None
                 return data
         except (json.JSONDecodeError, OSError):

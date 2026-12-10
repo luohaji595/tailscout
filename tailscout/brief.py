@@ -89,13 +89,17 @@ def _checks_line(c) -> str | None:
     ch = c.checks or {}
     if not ch:
         return None
-    has_defi = (
+    has_jup = bool(
         ch.get("exit_checked")
         or ch.get("exit_price_impact_pct") is not None
         or ch.get("roundtrip_retention_pct") is not None
-        or ch.get("lp_locked_pct") is not None
-        or bool(ch.get("rugcheck_risks"))
     )
+    has_rug = bool(
+        ch.get("rugcheck_score") is not None
+        or ch.get("lp_locked_pct") is not None
+        or ch.get("rugcheck_risks")
+    )
+    has_defi = has_jup or has_rug
     if (ch.get("errors") and ch.get("mint_authority_active") is None
             and ch.get("gt_score") is None and not has_defi):
         return "On-chain checks: unavailable this run (" + \
@@ -106,6 +110,8 @@ def _checks_line(c) -> str | None:
         src_label = "Solana JSON-RPC"
     elif auth_src == "coingecko_token_info":
         src_label = "CoinGecko token info"
+    elif has_defi:
+        src_label = "Jupiter + RugCheck"
     else:
         src_label = "source unknown"
 
@@ -193,8 +199,20 @@ def render_brief(candidates, sol: dict, source_errors: dict,
         )
     else:
         lines.append("**SOL snapshot:** unavailable this run")
+    source_labels = {
+        "trending_pool": "trending pools",
+        "new_pool": "new pools",
+        "megafilter_pool": "megafilter",
+        "market": "long-tail Solana-ecosystem markets",
+    }
+    seen_sources: list[str] = []
+    for c in ranked:
+        lbl = source_labels.get(c.source, c.source)
+        if lbl and lbl not in seen_sources:
+            seen_sources.append(lbl)
+    src_summary = ", ".join(seen_sources) if seen_sources else "no sources"
     lines.append(f"**Candidates scanned:** {len(ranked)} "
-                 f"(trending pools, new pools, megafilter, long-tail Solana-ecosystem markets) · "
+                 f"({src_summary}) · "
                  f"**{len(clean)} unflagged · {len(flagged)} flagged**")
     if source_errors:
         degraded = ", ".join(f"{_esc_md(k)} ({_esc_md(v)})" for k, v in source_errors.items())

@@ -13,3 +13,7 @@ dependencies = []
 
 [project.scripts]
 tailscout = "main:main"
+
+[tool.setuptools]
+packages = ["tailscout"]
+py-modules = ["main"]

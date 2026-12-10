@@ -51,7 +51,6 @@ STALE_H1_START_HOURS = 2       # v3: the 1h-momentum window start may be at
                                # most 2h stale (v2 allowed 12h, so a sparse
                                # pool's "1h change" could span 13 hours and
                                # misfire MOMENTUM_DIVERGENCE)
-WSOL_MINT = "So11111111111111111111111111111111111111112"  # wrapped SOL
 
 
 # -- candle helpers (pure, unit-tested) ------------------------------------
