@@ -7,21 +7,45 @@
 <style>
   body { background:#0b0e14; color:#e6e9ef; font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
          margin:0; padding:24px 16px 48px; }
-  .wrap { max-width:980px; margin:0 auto; }
+  .wrap { max-width:1180px; margin:0 auto; }
   h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:19px; margin:28px 0 10px; }
+  h3 { font-size:16px; margin:0 0 8px; }
   .muted { color:#8b93a5; font-size:13px; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
   .chip { background:#161b26; border:1px solid #232a3a; border-radius:999px; padding:5px 12px; font-size:13px; }
   .card { background:#12161f; border:1px solid #232a3a; border-radius:12px; padding:16px 18px; }
+  .subcard { background:#0e121a; border:1px solid #232a3a; border-radius:10px; padding:14px; }
+  .table-wrap { width:100%; overflow-x:auto; }
   table { width:100%; border-collapse:collapse; font-size:13.5px; }
-  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid #1e2534; vertical-align:top; }
-  th { color:#8b93a5; font-weight:600; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #1e2534; vertical-align:top; }
+  th { color:#8b93a5; font-weight:600; white-space:nowrap; }
+  tr[data-row="1"]:hover { background:rgba(255,255,255,0.025); }
   .score { font-weight:700; }
+  .num { white-space:nowrap; font-variant-numeric:tabular-nums; }
   .pos { color:#3fb96f; } .neg { color:#e5534b; }
   .flag { background:#3a1620; color:#ff8a94; border-radius:6px; padding:1px 6px; font-size:11.5px;
           display:inline-block; margin:1px 2px 1px 0; }
-  .clean { color:#3fb96f; font-size:12.5px; }
-  .tag { background:#2a2118; color:#e8b34b; border-radius:6px; padding:2px 8px; font-size:12px; }
+  .clean { color:#3fb96f; font-size:12.5px; white-space:nowrap; }
+  .tag { background:#2a2118; color:#e8b34b; border-radius:6px; padding:2px 8px; font-size:12px; display:inline-block; margin:1px 2px; }
+  .pill { background:#182030; color:#9ec3ff; border:1px solid #28344c; border-radius:6px; padding:1px 6px; font-size:11px; text-decoration:none; display:inline-block; margin:2px 3px 0 0; }
+  .pill.rpc { background:#142822; color:#5eead4; border-color:#1f4439; }
+  .pill.cg { background:#1c2317; color:#a3e635; border-color:#324124; }
+  .ok-pill { background:#14281d; color:#6ee7b7; border-radius:6px; padding:1px 6px; font-size:11px; display:inline-block; margin:1px 2px 1px 0; }
+  .cell-links { margin-top:4px; }
+  .mini-btn, .filter-pill { background:#192234; color:#c8d8f8; border:1px solid #2d3b59; border-radius:6px; padding:3px 9px; font-size:11.5px; cursor:pointer; margin:2px 3px 0 0; }
+  .filter-pill.active { background:#2b4a7d; color:#fff; border-color:#5b8ae0; }
+  .btn-primary { background:#2563eb; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+  .btn-secondary { background:#1f2937; color:#e5e7eb; border:1px solid #374151; border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; }
+  .filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 8px; }
+  .filter-bar input, .inspector-controls input, .blink-url-row input { background:#0d1118; color:#e6e9ef; border:1px solid #2a3347; border-radius:8px; padding:8px 10px; font-size:13px; flex:1; min-width:220px; }
+  .inspector-controls, .blink-url-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; }
+  .blink-url-row input { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; padding:6px 8px; min-width:180px; }
+  .inspector-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; margin-top:14px; }
+  .quick-picks { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:6px; }
+  .compact-list { margin:8px 0; padding-left:18px; font-size:13px; line-height:1.55; }
+  .memo-box { background:#111827; border:1px solid #263147; border-radius:6px; padding:6px 8px; margin-bottom:8px; word-break:break-all; }
+  .code-box { background:#090c12; border:1px solid #202838; border-radius:6px; padding:8px; max-height:220px; overflow:auto; white-space:pre-wrap; word-break:break-all; }
+  .demo-banner { background:#241c10; border:1px solid #6b4f1d; color:#fcd34d; border-radius:8px; padding:8px 12px; font-size:13px; margin-bottom:10px; }
   .mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; }
   a { color:#6ea8fe; }
 </style>
@@ -30,64 +54,538 @@
 <div class="wrap">
 <h1>🔭 TailScout</h1>
 <p class="muted">A Solana long-tail research agent that scans, scores — and then
-<strong>grades its own calls in public</strong>. Data: CoinGecko API. Research aid, not financial advice.</p>
+<strong>grades its own calls in public</strong>. Data:
+<a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> API &amp;
+<a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> ·
+On-chain: <a href="https://solscan.io" target="_blank" rel="noopener">Solana JSON-RPC</a> ·
+Exitability: <a href="https://jup.ag" target="_blank" rel="noopener">Jupiter</a> &amp;
+<a href="https://rugcheck.xyz" target="_blank" rel="noopener">RugCheck</a>. Research aid, not financial advice.</p>
 <div class="chips">
-  <span class="chip">Last scan: 2026-12-10T01:46:08.496142+00:00 UTC</span>
-  <span class="chip">Candidates: 255</span>
-  <span class="chip">🚩 Flagged: 36</span>
-  <span class="chip">SOL: $60.8</span>
-  <span class="chip">Snapshots archived: 8098 · rounds: 37</span>
+  <span class="chip">Last scan: 2026-12-10T04:27:40.448371+00:00 UTC</span>
+  <span class="chip">Candidates: 40</span>
+  <span class="chip">🚩 Flagged: 28</span>
+  <span class="chip">SOL: $60.977</span>
+  <span class="chip">Snapshots archived: 80 · rounds: 2</span>
+  <span class="chip">Solana Slot: #479664892</span>
+  
+</div>
+
+<div class="filter-bar">
+  <input id="table-filter" type="search" placeholder="Filter pools, coins, mint addresses, Token-2022, or flags..." aria-label="Filter dashboard tables">
+  <button type="button" class="filter-pill active" onclick="setTableFilterMode('all', this)">All</button>
+  <button type="button" class="filter-pill" onclick="setTableFilterMode('verified', this)">Verified RPC/CG</button>
+  <button type="button" class="filter-pill" onclick="setTableFilterMode('clean', this)">Clean Only</button>
+  <button type="button" class="filter-pill" onclick="setTableFilterMode('flagged', this)">Flagged Only</button>
+  <span id="filter-count" class="muted"></span>
 </div>
 
 <section>
-<h2>⭐ Top opportunities — unflagged only</h2>
+<h2>⭐ Top opportunities — unflagged pools only</h2>
 <div class="card">
+<div class="table-wrap">
 <table>
 <tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
-<tr><td>ApeCoin (APE)</td><td class='score'>57</td><td>$0.047099</td><td><span class="pos">+13.2%</span></td><td>$55.3M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>FIGHT (FIGHT)</td><td class='score'>54</td><td>$0.0281381</td><td><span class="pos">+16.0%</span></td><td>$51.4M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>Portal (PORTAL)</td><td class='score'>52</td><td>$0.0177054</td><td><span class="pos">+4.4%</span></td><td>$38.5M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>Starknet (STRK)</td><td class='score'>50</td><td>$0.0431803</td><td><span class="neg">-7.8%</span></td><td>$219.9M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>Bubblemaps (BMT)</td><td class='score'>50</td><td>$0.0136405</td><td><span class="pos">+1.5%</span></td><td>$17.4M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>Solayer (LAYER)</td><td class='score'>50</td><td>$0.0339948</td><td><span class="pos">+4.0%</span></td><td>$12.3M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>Robinhood xStock (HOODX)</td><td class='score'>50</td><td>$72.87</td><td><span class="pos">+6.1%</span></td><td>$11.3M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>Coinbase xStock (COINX)</td><td class='score'>50</td><td>$105.74</td><td><span class="pos">+7.7%</span></td><td>$10.9M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>Micron Technology (Backpack Securities) (MU)</td><td class='score'>50</td><td>$721.4</td><td><span class="pos">+9.7%</span></td><td>$10.3M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
-<tr><td>HumidiFi (WET)</td><td class='score'>50</td><td>$0.0340491</td><td><span class="pos">+12.3%</span></td><td>$7.6M</td><td>—</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="0" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq" target="_blank" rel="noopener">Punch / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>72</td><td class='num'>$0.000339382</td><td class='num'><span class="pos">+91.7%</span></td><td class='num'>$411K</td><td class='num'>$121K</td><td><span class="clean">✓ clean</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="tag">Token-2022</span> <span class="pill">MetadataPointer</span> <span class="pill">TokenMetadata</span> top10 36% GT 76 <span class="ok-pill">exit 0.0% imp</span> ret 98% <span class="muted mono">slot #479664874</span></td></tr>
+<tr data-row="1" data-flags="0" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD" target="_blank" rel="noopener">TripleT / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>57</td><td class='num'>$0.00248752</td><td class='num'><span class="pos">+52.2%</span></td><td class='num'>$657K</td><td class='num'>$289K</td><td><span class="clean">✓ clean</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="tag">Token-2022</span> <span class="pill">MetadataPointer</span> <span class="pill">TokenMetadata</span> top10 25% GT 82 <span class="ok-pill">exit 0.9% imp</span> ret 99% LP lock 83.7% RC 1 <span class="muted mono">slot #479664883</span></td></tr>
+<tr data-row="1" data-flags="0" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg" target="_blank" rel="noopener">STONK / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>53</td><td class='num'>$0.0652708</td><td class='num'><span class="pos">+17.9%</span></td><td class='num'>$1.6M</td><td class='num'>$1.0M</td><td><span class="clean">✓ clean</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="ok-pill">exit 0.1% imp</span> ret 100% <span class="muted mono">slot #479664889</span></td></tr>
+<tr data-row="1" data-flags="0" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr" target="_blank" rel="noopener">CLAUDIA / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>52</td><td class='num'>$0.013592</td><td class='num'><span class="neg">-4.9%</span></td><td class='num'>$1.2M</td><td class='num'>$548K</td><td><span class="clean">✓ clean</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="tag">Token-2022</span> <span class="pill">MetadataPointer</span> <span class="pill">TokenMetadata</span> <span class="ok-pill">exit 0.1% imp</span> ret 100% LP lock 64.6% RC 1 <span class="muted mono">slot #479664883</span></td></tr>
+<tr data-row="1" data-flags="0" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz" target="_blank" rel="noopener">mihao / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>48</td><td class='num'>$0.0024342</td><td class='num'><span class="neg">-18.9%</span></td><td class='num'>$389K</td><td class='num'>$190K</td><td><span class="clean">✓ clean</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="tag">Token-2022</span> <span class="pill">MetadataPointer</span> <span class="pill">TokenMetadata</span> <span class="muted mono">slot #479664887</span></td></tr>
+<tr data-row="1" data-flags="0" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL" target="_blank" rel="noopener">Pois / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>45</td><td class='num'>$0.00126571</td><td class='num'><span class="neg">-21.2%</span></td><td class='num'>$372K</td><td class='num'>$104K</td><td><span class="clean">✓ clean</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="muted mono">slot #479664889</span></td></tr>
+<tr data-row="1" data-flags="0" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/58fzJMbX5PatnfJPqWWsqkVFPRKptkbb5r2vCw4Qq3z9" target="_blank" rel="noopener">VINE / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/58fzJMbX5PatnfJPqWWsqkVFPRKptkbb5r2vCw4Qq3z9" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/58fzJMbX5PatnfJPqWWsqkVFPRKptkbb5r2vCw4Qq3z9" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>39</td><td class='num'>$0.0068717</td><td class='num'><span class="pos">+4.4%</span></td><td class='num'>$856K</td><td class='num'>$1.2M</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="0" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD" target="_blank" rel="noopener">SI / NVDAx</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>37</td><td class='num'>$0.0166693</td><td class='num'><span class="pos">+5.8%</span></td><td class='num'>$354K</td><td class='num'>$492K</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="0" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp" target="_blank" rel="noopener">USELESS / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>37</td><td class='num'>$0.0832661</td><td class='num'><span class="pos">+5.2%</span></td><td class='num'>$700K</td><td class='num'>$2.3M</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="0" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw" target="_blank" rel="noopener">Fartcoin / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>35</td><td class='num'>$0.0582728</td><td class='num'><span class="pos">+1.6%</span></td><td class='num'>$398K</td><td class='num'>$3.7M</td><td><span class="clean">✓ clean</span></td><td>—</td></tr>
 </table>
+</div>
 <p class="muted">Flagged pools never appear on this board, whatever their
 score — they live on the risk board below. Any risk flag caps the score
-at 59.</p>
+at 49. Only pool candidates appear here (verified pools prioritized
+first): they carry a token address and can pass on-chain verification.</p>
+</div>
+</section>
+
+<section>
+<h2>🪙 Listed coins — no pool checks</h2>
+<div class="card">
+<div class="table-wrap">
+<table>
+<tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Risk</th><th>On-chain</th></tr>
+
+</table>
+</div>
+<p class="muted">Market-feed candidates: listed coin — no pool checks.
+No Solana pool was scanned for these, so no on-chain verification ran;
+"clean" here means no market-data flag fired, not verified safety.</p>
 </div>
 </section>
 
 <section>
 <h2>🚩 Risk board — flagged pools</h2>
 <div class="card">
+<div class="table-wrap">
 <table>
 <tr><th>Pool / market</th><th>Score</th><th>Price</th><th>24h</th><th>Vol 24h</th><th>Liquidity</th><th>Flags</th><th>On-chain</th></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo">TWO / SOL</a><br><span class="muted mono">HdngvFTYVL…</span></td><td class='score'>35</td><td>$0.000616738</td><td><span class="pos">+2177.7%</span></td><td>$2.9M</td><td>$64K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">HIGH_CHURN</span> <span class="flag">MOMENTUM_DIVERGENCE</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/E9htURJWfELikjT6eAqLqfJnRJgY41GaGG5qS3q7J1cA">SCAT / SOL</a><br><span class="muted mono">E9htURJWfE…</span></td><td class='score'>51</td><td>$6.41644e-06</td><td><span class="pos">+58.1%</span></td><td>$16K</td><td>$4K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> GT 23</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/6fVuijNQcWCrxGAF1Qjg9jABXtdb8hN9K1GyBQe2m7xZ">屎币 / SOL</a><br><span class="muted mono">6fVuijNQcW…</span></td><td class='score'>41</td><td>$4.56094e-05</td><td><span class="pos">+2752.1%</span></td><td>$0</td><td>$0</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">BRAND_NEW</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> GT 22</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ">LDR / SOL</a><br><span class="muted mono">BwmG7qfCbc…</span></td><td class='score'>40</td><td>$0.000136016</td><td><span class="pos">+497.7%</span></td><td>$937K</td><td>$25K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 27% GT 72</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi">LIANG / SOL</a><br><span class="muted mono">J7SLUMCEDc…</span></td><td class='score'>37</td><td>$0.000162496</td><td><span class="neg">-44.6%</span></td><td>$456K</td><td>$31K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 28% GT 71</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/DLmG8nL9wRrHqSBwbxoqVjWP9kA6SRLSkJf9Kn4EiovK">MinePay / WBTC</a><br><span class="muted mono">DLmG8nL9wR…</span></td><td class='score'>38</td><td>$5.19884e-06</td><td><span class="pos">+56.3%</span></td><td>$4K</td><td>$4K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>GT 3</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc">FUNNY / SOL</a><br><span class="muted mono">DNbigxWkHf…</span></td><td class='score'>36</td><td>$0.00038406</td><td><span class="neg">-6.5%</span></td><td>$47K</td><td>$40K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 35% GT 58</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb">RUMORS / SOL</a><br><span class="muted mono">FktzPPXejb…</span></td><td class='score'>29</td><td>$2.38254e-05</td><td><span class="neg">-90.4%</span></td><td>$1.1M</td><td>$12K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span></td><td>—</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/J7P57ktRi8XJQ8LH215YQAmHzczwNpRPnBa9KtU1gpaP">EKOTEK / SOL</a><br><span class="muted mono">J7P57ktRi8…</span></td><td class='score'>23</td><td>$1.12221e-06</td><td><span class="neg">-49.2%</span></td><td>$2K</td><td>$1K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH">JOSE / SOL</a><br><span class="muted mono">DooKsMJL13…</span></td><td class='score'>19</td><td>$3.66364e-05</td><td><span class="pos">+37.4%</span></td><td>$749K</td><td>$13K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD">TripleT / SOL</a><br><span class="muted mono">3KFCgJ5R3z…</span></td><td class='score'>59</td><td>$0.00282251</td><td><span class="pos">+68.1%</span></td><td>$575K</td><td>$304K</td><td><span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 25% GT 45</td></tr>
-<tr><td><a href="https://www.geckoterminal.com/solana/pools/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq">Punch / SOL</a><br><span class="muted mono">A6KHMiFzn9…</span></td><td class='score'>58</td><td>$0.000285648</td><td><span class="pos">+50.1%</span></td><td>$398K</td><td>$110K</td><td><span class="flag">MINT_AUTHORITY_ACTIVE</span> <span class="flag">FREEZE_AUTHORITY_ACTIVE</span></td><td><span class="flag">MINT ACTIVE</span> <span class="flag">FREEZE ACTIVE</span> top10 36% GT 43</td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/6Vu44AUTKggQQWPd7iRigip827qvTXkwo7Lx7Jz6byDP" target="_blank" rel="noopener">REVBTC / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/6Vu44AUTKggQQWPd7iRigip827qvTXkwo7Lx7Jz6byDP" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/6Vu44AUTKggQQWPd7iRigip827qvTXkwo7Lx7Jz6byDP" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>49</td><td class='num'>$0.00238119</td><td class='num'><span class="pos">+752.4%</span></td><td class='num'>$1.7M</td><td class='num'>$107K</td><td><span class="flag">OVERHEATED</span> <span class="flag">HIGH_CHURN</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td><span class="ok-pill">exit 0.8% imp</span> ret 99% LP lock 100.0% RC 1</td></tr>
+<tr data-row="1" data-flags="1" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo" target="_blank" rel="noopener">TWO / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>46</td><td class='num'>$0.000714834</td><td class='num'><span class="pos">+2549.5%</span></td><td class='num'>$3.1M</td><td class='num'>$71K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="tag">Token-2022</span> <span class="pill">MetadataPointer</span> <span class="pill">TokenMetadata</span> <span class="muted mono">slot #479664892</span></td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/HUWrWiVFTbtzuJxhxAHGiXGgrcHgrGa52mTB2zkAVv2n" target="_blank" rel="noopener">wind / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/HUWrWiVFTbtzuJxhxAHGiXGgrcHgrGa52mTB2zkAVv2n" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/HUWrWiVFTbtzuJxhxAHGiXGgrcHgrGa52mTB2zkAVv2n" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>20</td><td class='num'>$4.79705e-07</td><td class='num'><span class="neg">-72.7%</span></td><td class='num'>$520</td><td class='num'>$403</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/7ZGiDSzYnz6i4M2XitEjcVztJyo7YFio5PeC85aL8XxM" target="_blank" rel="noopener">CAT / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/7ZGiDSzYnz6i4M2XitEjcVztJyo7YFio5PeC85aL8XxM" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/7ZGiDSzYnz6i4M2XitEjcVztJyo7YFio5PeC85aL8XxM" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>18</td><td class='num'>$4.58171e-06</td><td class='num'><span class="neg">-83.0%</span></td><td class='num'>$883K</td><td class='num'>$4K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="1" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/7b3cmdwKd8b2ef6i8AZMKcrP63ngUnDW8Hk1jAUXpKag" target="_blank" rel="noopener">QCATE / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/7b3cmdwKd8b2ef6i8AZMKcrP63ngUnDW8Hk1jAUXpKag" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/7b3cmdwKd8b2ef6i8AZMKcrP63ngUnDW8Hk1jAUXpKag" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>49</td><td class='num'>$5.41746e-06</td><td class='num'><span class="pos">+64.7%</span></td><td class='num'>$6K</td><td class='num'>$3K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HOURLY_CHURN</span> <span class="flag">BRAND_NEW</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="tag">Token-2022</span> <span class="pill">MetadataPointer</span> <span class="pill">TokenMetadata</span> <span class="muted mono">slot #479664884</span></td></tr>
+<tr data-row="1" data-flags="1" data-verified="1"><td><a href="https://www.geckoterminal.com/solana/pools/C1z8L3VMtvaQf7Ypqvzt4xzGjNmVE5dJLQxS4JiHo2hg" target="_blank" rel="noopener">NEBULA / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/C1z8L3VMtvaQf7Ypqvzt4xzGjNmVE5dJLQxS4JiHo2hg" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/C1z8L3VMtvaQf7Ypqvzt4xzGjNmVE5dJLQxS4JiHo2hg" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>41</td><td class='num'>$5.05291e-05</td><td class='num'><span class="pos">+2781.7%</span></td><td class='num'>$0</td><td class='num'>$0</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">OVERHEATED</span> <span class="flag">BRAND_NEW</span></td><td><span class="pill rpc">RPC</span> <span class="ok-pill">mint renounced</span> <span class="ok-pill">freeze renounced</span> <span class="tag">Token-2022</span> <span class="pill">MetadataPointer</span> <span class="pill">TokenMetadata</span> <span class="muted mono">slot #479664884</span></td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ" target="_blank" rel="noopener">LDR / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>40</td><td class='num'>$0.000111687</td><td class='num'><span class="pos">+390.8%</span></td><td class='num'>$983K</td><td class='num'>$23K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb" target="_blank" rel="noopener">RUMORS / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>28</td><td class='num'>$2.0411e-05</td><td class='num'><span class="neg">-87.9%</span></td><td class='num'>$723K</td><td class='num'>$11K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">HIGH_CHURN</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH" target="_blank" rel="noopener">JOSE / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>19</td><td class='num'>$3.33496e-05</td><td class='num'><span class="pos">+25.1%</span></td><td class='num'>$764K</td><td class='num'>$13K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/6e6YmFVJxg77jUsP5u9TyvmRcVQpsQKtHYeGJkCbPsSZ" target="_blank" rel="noopener">Montana / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/6e6YmFVJxg77jUsP5u9TyvmRcVQpsQKtHYeGJkCbPsSZ" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/6e6YmFVJxg77jUsP5u9TyvmRcVQpsQKtHYeGJkCbPsSZ" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>4</td><td class='num'>$5.28384e-07</td><td class='num'><span class="neg">-57.5%</span></td><td class='num'>$23</td><td class='num'>$577</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">CRASH</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi" target="_blank" rel="noopener">LIANG / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>39</td><td class='num'>$0.000143762</td><td class='num'><span class="neg">-44.3%</span></td><td class='num'>$373K</td><td class='num'>$29K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">HIGH_CHURN</span></td><td>—</td></tr>
+<tr data-row="1" data-flags="1" data-verified="0"><td><a href="https://www.geckoterminal.com/solana/pools/Dt3L42c1ySt3dhnzWRgREqGakEY4JYVQGCc61ZG2qfVk" target="_blank" rel="noopener">Lone / SOL</a><div class="cell-links"><a class="pill" href="https://www.geckoterminal.com/solana/pools/Dt3L42c1ySt3dhnzWRgREqGakEY4JYVQGCc61ZG2qfVk" target="_blank" rel="noopener">GT pool</a> <a class="pill" href="https://solscan.io/account/Dt3L42c1ySt3dhnzWRgREqGakEY4JYVQGCc61ZG2qfVk" target="_blank" rel="noopener">Solscan pool</a> <a class="pill" href="https://solscan.io/token/DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump" target="_blank" rel="noopener">Solscan mint</a> <a class="pill" href="https://www.geckoterminal.com/solana/tokens/DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump" target="_blank" rel="noopener">GT mint</a> <button type="button" class="mini-btn" data-mint="DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump" onclick="inspectMint(this.dataset.mint)">Inspect</button></div></td><td class='score num'>19</td><td class='num'>$2.13493e-06</td><td class='num'><span class="pos">+25.0%</span></td><td class='num'>$9</td><td class='num'>$2K</td><td><span class="flag">THIN_LIQUIDITY</span> <span class="flag">BRAND_NEW</span></td><td>—</td></tr>
 </table>
+</div>
 </div>
 </section>
 
 
+<section id="inspector">
+<h2>🔬 Live Mint Inspector &amp; Solana Blink Preview</h2>
+<div class="card">
+<div id="demo-banner" class="demo-banner" style="display:none;">
+  <strong>Demo Preview Mode (<code>?demo=1</code>):</strong> Inspecting embedded fixture snapshots offline, or click <em>Inspect Live</em> to query public Solana RPC, GeckoTerminal, Jupiter &amp; RugCheck directly from your browser.
+</div>
+<p class="muted">Paste any Solana token mint to verify SPL / Token-2022 mint bytes, authorities, Token-2022 TLV extensions, Jupiter exitability, RugCheck LP lock status, and preview its risk-gated Solana Blink (Actions v2 Memo attestation). Works via local <code>/api/inspect</code> or directly on static GitHub Pages.</p>
+<div class="inspector-controls">
+  <input id="mint-input" type="text" value="NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump" placeholder="Enter Solana mint address (base58)..." aria-label="Solana token mint address">
+  <input id="payer-input" type="text" placeholder="Optional fee-payer pubkey for Memo v2 tx..." aria-label="Optional Solana fee payer pubkey">
+  <button type="button" class="btn-primary" onclick="inspectMint()">Inspect Mint</button>
+  <button type="button" class="btn-secondary" onclick="previewBlinkMemo()">Build Blink Memo Tx</button>
+</div>
+<div class="quick-picks">
+  <span class="muted">Quick picks:</span> <button type="button" class="mini-btn" data-mint="NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump" onclick="inspectMint(this.dataset.mint)">Punch / SOL</button><button type="button" class="mini-btn" data-mint="J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump" onclick="inspectMint(this.dataset.mint)">TripleT / SOL</button><button type="button" class="mini-btn" data-mint="6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" onclick="inspectMint(this.dataset.mint)">STONK / SOL</button><button type="button" class="mini-btn" data-mint="2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" onclick="inspectMint(this.dataset.mint)">CLAUDIA / SOL</button><button type="button" class="mini-btn" data-mint="F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump" onclick="inspectMint(this.dataset.mint)">REVBTC / SOL</button><button type="button" class="mini-btn" data-mint="57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump" onclick="inspectMint(this.dataset.mint)">QCATE / SOL</button>
+  <button type="button" class="mini-btn" data-mint="So11111111111111111111111111111111111111112" onclick="inspectMint(this.dataset.mint)">WSOL</button>
+  <button type="button" class="mini-btn" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" onclick="inspectMint(this.dataset.mint)">JUP</button>
+</div>
+<div id="inspector-status" class="muted" style="margin-top:10px;"></div>
+<div id="inspector-grid" class="inspector-grid" style="display:none;">
+  <div id="inspector-audit" class="subcard"></div>
+  <div id="inspector-blink" class="subcard"></div>
+</div>
+</div>
+</section>
+<script>
+(function() {
+  const DEMO_SNAPSHOTS = [{"mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump", "name": "Punch / SOL", "score": 72, "flags": [], "checks": {"mint_authority_active": false, "freeze_authority_active": false, "top10_share": null, "cg_top10_share": 0.3559, "gt_score": 76.44465584415585, "token2022": true, "extensions": ["MetadataPointer", "TokenMetadata"], "flag_codes": [], "authority_source": "solana_rpc", "is_honeypot": null, "dev_holding_pct": 0.0, "holders_count": 23944, "slot": 479664874, "valid_mint": true, "exit_checked": true, "exit_routable": true, "exit_price_impact_pct": 0.0, "roundtrip_retention_pct": 98.0, "lp_locked_pct": null, "rugcheck_score": null, "rugcheck_risks": []}}, {"mint": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump", "name": "TripleT / SOL", "score": 57, "flags": [], "checks": {"mint_authority_active": false, "freeze_authority_active": false, "top10_share": null, "cg_top10_share": 0.2543, "gt_score": 82.28230519480519, "token2022": true, "extensions": ["MetadataPointer", "TokenMetadata"], "flag_codes": [], "authority_source": "solana_rpc", "is_honeypot": null, "dev_holding_pct": 0.0, "holders_count": 25265, "slot": 479664883, "valid_mint": true, "exit_checked": true, "exit_routable": true, "exit_price_impact_pct": 0.88, "roundtrip_retention_pct": 98.71, "lp_locked_pct": 83.7, "rugcheck_score": 1.0, "rugcheck_risks": []}}, {"mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx", "name": "STONK / SOL", "score": 53, "flags": [], "checks": {"mint_authority_active": false, "freeze_authority_active": false, "top10_share": null, "cg_top10_share": null, "gt_score": null, "token2022": false, "extensions": [], "flag_codes": [], "authority_source": "solana_rpc", "is_honeypot": null, "dev_holding_pct": null, "holders_count": null, "slot": 479664889, "valid_mint": true, "exit_checked": true, "exit_routable": true, "exit_price_impact_pct": 0.11, "roundtrip_retention_pct": 99.94, "lp_locked_pct": null, "rugcheck_score": null, "rugcheck_risks": []}}, {"mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM", "name": "CLAUDIA / SOL", "score": 52, "flags": [], "checks": {"mint_authority_active": false, "freeze_authority_active": false, "top10_share": null, "cg_top10_share": null, "gt_score": null, "token2022": true, "extensions": ["MetadataPointer", "TokenMetadata"], "flag_codes": [], "authority_source": "solana_rpc", "is_honeypot": null, "dev_holding_pct": null, "holders_count": null, "slot": 479664883, "valid_mint": true, "exit_checked": true, "exit_routable": true, "exit_price_impact_pct": 0.09, "roundtrip_retention_pct": 99.73, "lp_locked_pct": 64.6, "rugcheck_score": 1.0, "rugcheck_risks": []}}, {"mint": "F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump", "name": "REVBTC / SOL", "score": 49, "flags": ["OVERHEATED", "HIGH_CHURN", "HOURLY_CHURN", "BRAND_NEW"], "checks": {"mint_authority_active": null, "freeze_authority_active": null, "top10_share": null, "cg_top10_share": null, "gt_score": null, "token2022": null, "extensions": null, "flag_codes": [], "authority_source": null, "is_honeypot": null, "dev_holding_pct": null, "holders_count": null, "slot": null, "valid_mint": null, "exit_checked": true, "exit_routable": true, "exit_price_impact_pct": 0.84, "roundtrip_retention_pct": 98.82, "lp_locked_pct": 100.0, "rugcheck_score": 1.0, "rugcheck_risks": []}}, {"mint": "57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump", "name": "QCATE / SOL", "score": 49, "flags": ["THIN_LIQUIDITY", "HOURLY_CHURN", "BRAND_NEW"], "checks": {"mint_authority_active": false, "freeze_authority_active": false, "top10_share": null, "cg_top10_share": null, "gt_score": null, "token2022": true, "extensions": ["MetadataPointer", "TokenMetadata"], "flag_codes": [], "authority_source": "solana_rpc", "is_honeypot": null, "dev_holding_pct": null, "holders_count": null, "slot": 479664884, "valid_mint": true, "exit_checked": null, "exit_routable": null, "exit_price_impact_pct": null, "roundtrip_retention_pct": null, "lp_locked_pct": null, "rugcheck_score": null, "rugcheck_risks": null}}];
+  const SOLANA_RPC = "https://api.mainnet-beta.solana.com";
+  const GT_BASE = "https://api.geckoterminal.com/api/v2";
+  const JUP_QUOTE = "https://lite-api.jup.ag/swap/v1/quote";
+  const RUGCHECK_BASE = "https://api.rugcheck.xyz/v1";
+  const WSOL = "So11111111111111111111111111111111111111112";
+  const TOKEN_PROG = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+  const TOKEN2022_PROG = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+  const EXT_NAMES = {
+    1:"TransferFeeConfig", 3:"MintCloseAuthority", 4:"ConfidentialTransferMint",
+    6:"DefaultAccountState", 7:"ImmutableOwner", 8:"MemoTransfer", 9:"NonTransferable",
+    10:"InterestBearingConfig", 11:"CpiGuard", 12:"PermanentDelegate",
+    14:"TransferHook", 18:"MetadataPointer", 19:"TokenMetadata", 26:"PausableConfig"
+  };
+  let activeFilter = "all";
+  let lastAudit = null;
+
+  function escHtml(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function applyFilters() {
+    const qEl = document.getElementById("table-filter");
+    const q = (qEl ? qEl.value : "").trim().toLowerCase();
+    const rows = document.querySelectorAll('tr[data-row="1"]');
+    let shown = 0;
+    rows.forEach((tr) => {
+      const txt = (tr.textContent || "").toLowerCase();
+      const isFlagged = tr.getAttribute("data-flags") === "1";
+      const isVerified = tr.getAttribute("data-verified") === "1";
+      let ok = !q || txt.includes(q);
+      if (ok && activeFilter === "verified") ok = isVerified;
+      if (ok && activeFilter === "clean") ok = !isFlagged;
+      if (ok && activeFilter === "flagged") ok = isFlagged;
+      tr.style.display = ok ? "" : "none";
+      if (ok) shown++;
+    });
+    const cnt = document.getElementById("filter-count");
+    if (cnt) cnt.textContent = "Showing " + shown + " / " + rows.length + " rows";
+  }
+
+  window.setTableFilterMode = function(mode, btn) {
+    activeFilter = mode;
+    document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    applyFilters();
+  };
+
+  function parseMintB64(b64, owner) {
+    const out = {
+      program: owner, token2022: owner === TOKEN2022_PROG, valid_mint: false,
+      mint_authority_active: null, freeze_authority_active: null, decimals: null,
+      supply_raw: null, extensions: []
+    };
+    if ((owner !== TOKEN_PROG && owner !== TOKEN2022_PROG) || !b64) return out;
+    const bin = atob(b64);
+    if (bin.length < 82) return out;
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const dv = new DataView(bytes.buffer);
+    const mintTag = dv.getUint32(0, true);
+    const initByte = bytes[45];
+    const freezeTag = dv.getUint32(46, true);
+    if (initByte !== 1 || (mintTag !== 0 && mintTag !== 1) || (freezeTag !== 0 && freezeTag !== 1)) return out;
+    out.valid_mint = true;
+    out.mint_authority_active = mintTag === 1;
+    out.supply_raw = Number(dv.getBigUint64(36, true));
+    out.decimals = bytes[44];
+    out.freeze_authority_active = freezeTag === 1;
+    if (out.token2022 && bytes.length > 165 && bytes[165] === 1) {
+      let off = 166;
+      while (off + 4 <= bytes.length) {
+        const extType = dv.getUint16(off, true);
+        const extLen = dv.getUint16(off + 2, true);
+        if (extType === 0 && extLen === 0) break;
+        if (extLen > bytes.length - (off + 4)) break;
+        out.extensions.push(EXT_NAMES[extType] || ("Extension#" + extType));
+        off += 4 + extLen;
+      }
+    }
+    return out;
+  }
+
+  function mapAuthWord(val) {
+    if (val === null || val === undefined) return null;
+    if (typeof val === "boolean") return val;
+    const s = String(val).trim().toLowerCase();
+    if (!s || s === "unknown" || s === "null" || s === "none" || s === "n/a" || s === "na") return null;
+    if (s === "no" || s === "false") return false;
+    return true;
+  }
+
+  async function browserDirectInspect(mint) {
+    const rpcReq = (method, params) => fetch(SOLANA_RPC, {
+      method: "POST",
+      headers: {"content-type": "application/json"},
+      body: JSON.stringify({jsonrpc: "2.0", id: 1, method, params})
+    }).then((r) => {
+      if (!r.ok) throw new Error("RPC HTTP " + r.status);
+      return r.json();
+    });
+
+    const [accRes, infoRes, poolsRes, rugRes] = await Promise.allSettled([
+      rpcReq("getAccountInfo", [mint, {encoding: "base64"}]),
+      fetch(GT_BASE + "/networks/solana/tokens/" + encodeURIComponent(mint) + "/info").then((r) => r.ok ? r.json() : null),
+      fetch(GT_BASE + "/networks/solana/tokens/" + encodeURIComponent(mint) + "/pools?page=1").then((r) => r.ok ? r.json() : null),
+      fetch(RUGCHECK_BASE + "/tokens/" + encodeURIComponent(mint) + "/report/summary").then((r) => r.ok ? r.json() : null),
+    ]);
+
+    const errors = [];
+    let mintParsed = {valid_mint: false, mint_authority_active: null, freeze_authority_active: null, extensions: [], token2022: false, supply_raw: null};
+    let slot = null;
+    let top10Share = null;
+    if (accRes.status === "fulfilled" && accRes.value && accRes.value.result) {
+      slot = (accRes.value.result.context || {}).slot ?? null;
+      const val = accRes.value.result.value;
+      if (val && val.data && val.data[0]) mintParsed = parseMintB64(val.data[0], val.owner || "");
+    } else if (accRes.status === "rejected") {
+      errors.push("Solana RPC unavailable: " + String(accRes.reason));
+    }
+    if (mintParsed.valid_mint && mintParsed.supply_raw) {
+      try {
+        const lg = await rpcReq("getTokenLargestAccounts", [mint]);
+        const accs = (lg && lg.result && Array.isArray(lg.result.value)) ? lg.result.value : [];
+        let sumTop10 = 0;
+        accs.slice(0, 10).forEach((a) => { sumTop10 += Number(a.amount || 0); });
+        if (accs.length) top10Share = Math.round((sumTop10 / mintParsed.supply_raw) * 10000) / 10000;
+      } catch (_e) {}
+    }
+
+    const infoAttrs = (infoRes.status === "fulfilled" && infoRes.value && infoRes.value.data) ? (infoRes.value.data.attributes || {}) : {};
+    const pools = (poolsRes.status === "fulfilled" && poolsRes.value && Array.isArray(poolsRes.value.data)) ? poolsRes.value.data : [];
+    const rug = (rugRes.status === "fulfilled" && rugRes.value) ? rugRes.value : {};
+
+    const cgMint = mapAuthWord(infoAttrs.mint_authority);
+    const cgFreeze = mapAuthWord(infoAttrs.freeze_authority);
+    const cgTop10Raw = infoAttrs.holders && infoAttrs.holders.distribution_percentage ? infoAttrs.holders.distribution_percentage.top_10 : null;
+    const cgTop10 = (cgTop10Raw != null && isFinite(Number(cgTop10Raw))) ? Math.round((Number(cgTop10Raw) / 100) * 10000) / 10000 : null;
+    const finalMintAuth = mintParsed.mint_authority_active !== null ? mintParsed.mint_authority_active : cgMint;
+    const finalFreezeAuth = mintParsed.freeze_authority_active !== null ? mintParsed.freeze_authority_active : cgFreeze;
+    const finalTop10 = top10Share !== null ? top10Share : cgTop10;
+    const isHoneypot = ["yes", "true", "1"].includes(String(infoAttrs.is_honeypot || "").trim().toLowerCase());
+
+    let jup = {exit_checked: false, exit_routable: null, exit_price_impact_pct: null, roundtrip_retention_pct: null};
+    if (mint !== WSOL) {
+      try {
+        const buyR = await fetch(JUP_QUOTE + "?inputMint=" + WSOL + "&outputMint=" + encodeURIComponent(mint) + "&amount=100000000&slippageBps=500");
+        if (buyR.status === 400 || buyR.status === 404) {
+          jup.exit_checked = true; jup.exit_routable = false;
+        } else if (buyR.ok) {
+          const bq = await buyR.json();
+          const outAmt = Number(bq.outAmount || 0);
+          if (outAmt > 0) {
+            const sellR = await fetch(JUP_QUOTE + "?inputMint=" + encodeURIComponent(mint) + "&outputMint=" + WSOL + "&amount=" + outAmt + "&slippageBps=500");
+            if (sellR.ok) {
+              const sq = await sellR.json();
+              const back = Number(sq.outAmount || 0);
+              jup.exit_checked = true;
+              jup.exit_routable = back > 0;
+              if (sq.priceImpactPct != null) {
+                const rawImp = Math.abs(Number(sq.priceImpactPct));
+                jup.exit_price_impact_pct = Math.round((rawImp <= 1 ? rawImp * 100 : rawImp) * 100) / 100;
+              }
+              if (back > 0) jup.roundtrip_retention_pct = Math.round((back / 100000000) * 10000) / 100;
+            }
+          }
+        }
+      } catch (_e) {}
+    }
+
+    const flags = [];
+    if (finalMintAuth) flags.push("MINT_AUTHORITY_ACTIVE");
+    if (finalFreezeAuth) flags.push("FREEZE_AUTHORITY_ACTIVE");
+    if (finalTop10 !== null && finalTop10 >= 0.50) flags.push("HOLDER_CONCENTRATION");
+    if (isHoneypot) flags.push("HONEYPOT_SUSPECT");
+    if (mintParsed.extensions.includes("PermanentDelegate")) flags.push("PERMANENT_DELEGATE");
+    if (mintParsed.extensions.includes("NonTransferable")) flags.push("NON_TRANSFERABLE");
+    if (mintParsed.extensions.includes("TransferHook")) flags.push("TRANSFER_HOOK");
+    if (jup.exit_checked && jup.exit_routable === false) flags.push("NO_EXIT_ROUTE");
+    if (jup.exit_price_impact_pct != null && jup.exit_price_impact_pct >= 25) flags.push("SEVERE_EXIT_SLIPPAGE");
+
+    const topPool = pools[0] && pools[0].attributes ? pools[0].attributes : null;
+    const authSrc = mintParsed.valid_mint ? "solana_rpc" : ((cgMint !== null || cgFreeze !== null || cgTop10 !== null) ? "coingecko_token_info" : null);
+    return {
+      mint_address: mint,
+      name: infoAttrs.name || (topPool ? topPool.name : mint),
+      symbol: infoAttrs.symbol || "",
+      data_mode: "browser_public_direct",
+      slot: slot,
+      authority_source: authSrc,
+      flag_codes: flags,
+      checks: Object.assign({}, mintParsed, jup, {
+        mint_authority_active: finalMintAuth,
+        freeze_authority_active: finalFreezeAuth,
+        top10_share: finalTop10,
+        cg_top10_share: cgTop10,
+        gt_score: infoAttrs.gt_score ?? null,
+        lp_locked_pct: rug.lpLockedPct ?? null,
+        rugcheck_score: rug.score_normalised ?? rug.score ?? null,
+        slot: slot,
+        errors: errors,
+      }),
+      top_pool: topPool,
+    };
+  }
+
+  window.copyTextFeedback = async function(text, btn) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      }
+    } catch (_e) {}
+  };
+
+  function renderInspector(audit) {
+    lastAudit = audit;
+    const grid = document.getElementById("inspector-grid");
+    const auditEl = document.getElementById("inspector-audit");
+    const blinkEl = document.getElementById("inspector-blink");
+    if (!grid || !auditEl || !blinkEl) return;
+    grid.style.display = "grid";
+
+    const ch = audit.checks || {};
+    const flags = audit.flag_codes || [];
+    const mint = audit.mint_address;
+    const authLabel = (v) => v === true ? '<span class="flag">ACTIVE</span>' : (v === false ? '<span class="ok-pill">renounced</span>' : '<span class="muted">unknown</span>');
+    const exts = (ch.extensions && ch.extensions.length) ? ch.extensions.map((e) => '<span class="tag">' + escHtml(e) + '</span>').join(" ") : "none";
+    const shareVal = ch.top10_share != null ? ch.top10_share : ch.cg_top10_share;
+    const shareTxt = shareVal != null ? (Math.round(shareVal * 1000) / 10 + '%') : '—';
+    const exitTxt = ch.exit_checked
+      ? (ch.exit_routable === false ? '<span class="flag">NO EXIT ROUTE</span>' : ('Routable · impact ' + escHtml(ch.exit_price_impact_pct ?? "—") + '% · retention ' + escHtml(ch.roundtrip_retention_pct ?? "—") + '%'))
+      : '<span class="muted">not checked / WSOL</span>';
+    const flagHtml = flags.length ? flags.map((f) => '<span class="flag">' + escHtml(f) + '</span>').join(" ") : '<span class="clean">✓ CLEAN</span>';
+
+    auditEl.innerHTML =
+      '<h3>' + escHtml(audit.name || mint) + '</h3>' +
+      '<div class="muted mono">' + escHtml(mint) + '</div>' +
+      '<p style="margin:8px 0;">' + flagHtml + '</p>' +
+      '<ul class="compact-list">' +
+      '<li><strong>Mode:</strong> ' + escHtml(audit.data_mode || "live") + (audit.slot != null ? (' · <strong>Slot #' + escHtml(audit.slot) + '</strong>') : '') + '</li>' +
+      '<li><strong>Authority source:</strong> ' + escHtml(audit.authority_source || "unavailable") + '</li>' +
+      '<li><strong>Mint / Freeze:</strong> ' + authLabel(ch.mint_authority_active) + ' / ' + authLabel(ch.freeze_authority_active) + '</li>' +
+      '<li><strong>Top-10 holder share:</strong> ' + escHtml(shareTxt) + '</li>' +
+      '<li><strong>Token-2022:</strong> ' + (ch.token2022 ? 'Yes' : 'No') + ' · extensions: ' + exts + '</li>' +
+      '<li><strong>Jupiter Exit (0.1 SOL):</strong> ' + exitTxt + '</li>' +
+      '<li><strong>RugCheck LP Lock / Score:</strong> ' + escHtml(ch.lp_locked_pct != null ? (ch.lp_locked_pct + '%') : '—') + ' / ' + escHtml(ch.rugcheck_score ?? '—') + '</li>' +
+      '</ul>' +
+      '<div class="cell-links">' +
+      '<a class="pill" href="https://solscan.io/token/' + escHtml(mint) + '" target="_blank" rel="noopener">Solscan</a> ' +
+      '<a class="pill" href="https://www.geckoterminal.com/solana/tokens/' + escHtml(mint) + '" target="_blank" rel="noopener">GeckoTerminal</a> ' +
+      '<a class="pill" href="https://rugcheck.xyz/tokens/' + escHtml(mint) + '" target="_blank" rel="noopener">RugCheck</a> ' +
+      '<a class="pill" href="https://jup.ag/swap/SOL-' + escHtml(mint) + '" target="_blank" rel="noopener">Jupiter Swap</a>' +
+      '</div>';
+
+    const memoText = ("tailscout:v5:" + mint + ":score=" + (audit.score ?? "na") + ":flags=" + (flags.length ? flags.join(",") : "CLEAN") + ":slot=" + (audit.slot ?? "latest")).slice(0, 220);
+    const gateLabel = flags.length ? ('⚠ Anchor Risk Receipt (' + flags.length + ' flags)') : '✓ Anchor Clean Audit';
+    const originBase = (window.location.protocol === "http:" || window.location.protocol === "https:") ? window.location.origin : "http://127.0.0.1:8787";
+    const actionEndpoint = originBase + "/api/actions/attest?mint=" + encodeURIComponent(mint);
+    const blinkShareUrl = "https://dial.to/?action=" + encodeURIComponent("solana-action:" + actionEndpoint);
+    const actionPayload = audit.blink_action || {
+      type: "action",
+      title: "TailScout Audit · " + (audit.name || mint),
+      description: "Status: " + (flags.length ? "HIGH RISK — FLAGGED" : "CLEAN — VERIFIED") + ". Sign an unsigned Memo v2 transaction to anchor this receipt on Solana.",
+      label: gateLabel,
+      risk_gate: { mint: mint, score: audit.score ?? null, flags: flags, safe_to_swap_default: flags.length === 0 },
+      links: { actions: [{ type: "transaction", label: gateLabel, href: "/api/actions/attest?mint=" + mint }] }
+    };
+    const actionJsonStr = JSON.stringify(actionPayload, null, 2);
+    blinkEl.innerHTML =
+      '<h3>⚡ Solana Blink / Actions v2 Preview</h3>' +
+      '<p><strong>' + escHtml(actionPayload.title) + '</strong></p>' +
+      '<p class="muted">' + escHtml(actionPayload.description) + '</p>' +
+      '<div class="blink-url-row">' +
+      '<input id="blink-share-url" type="text" readonly value="' + escHtml(blinkShareUrl) + '" aria-label="Solana Blink Action URL">' +
+      '<button type="button" id="copy-blink-btn" class="mini-btn">Copy Blink URL</button>' +
+      '<button type="button" id="copy-action-json-btn" class="mini-btn">Copy Action JSON</button>' +
+      '<button type="button" id="copy-memo-btn" class="mini-btn">Copy Memo</button>' +
+      '</div>' +
+      '<div class="mono memo-box">Memo v2: ' + escHtml(memoText) + '</div>' +
+      '<pre id="blink-json-pre" class="mono code-box">' + escHtml(actionJsonStr) + '</pre>';
+
+    const btnUrl = document.getElementById("copy-blink-btn");
+    const btnJson = document.getElementById("copy-action-json-btn");
+    const btnMemo = document.getElementById("copy-memo-btn");
+    if (btnUrl) btnUrl.onclick = () => window.copyTextFeedback(blinkShareUrl, btnUrl);
+    if (btnJson) btnJson.onclick = () => window.copyTextFeedback(document.getElementById("blink-json-pre")?.textContent || actionJsonStr, btnJson);
+    if (btnMemo) btnMemo.onclick = () => window.copyTextFeedback(memoText, btnMemo);
+  }
+
+  window.inspectMint = async function(explicitMint) {
+    const input = document.getElementById("mint-input");
+    const status = document.getElementById("inspector-status");
+    if (explicitMint && input) input.value = explicitMint;
+    const mint = (explicitMint || (input ? input.value : "") || "").trim();
+    if (!mint) return;
+    if (status) status.textContent = "Inspecting " + mint + "...";
+
+    const isDemo = new URLSearchParams(window.location.search).get("demo") === "1";
+    if (isDemo && !explicitMint) {
+      const match = DEMO_SNAPSHOTS.find((m) => m.mint === mint);
+      if (match) {
+        renderInspector({
+          mint_address: match.mint, name: match.name, score: match.score,
+          data_mode: "demo_fixture (?demo=1)", slot: (match.checks || {}).slot ?? null,
+          authority_source: (match.checks || {}).authority_source ?? null,
+          flag_codes: match.flags || [], checks: match.checks || {}
+        });
+        if (status) status.textContent = "Loaded embedded fixture audit for " + mint + ".";
+        return;
+      }
+    }
+
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      try {
+        const url = "/api/inspect?mint=" + encodeURIComponent(mint) + (isDemo ? "&demo=1" : "");
+        const res = await fetch(url);
+        const ct = res.headers.get("content-type") || "";
+        if (res.ok && ct.includes("application/json")) {
+          const data = await res.json();
+          renderInspector(data);
+          if (status) status.textContent = "Live audit loaded from TailScout server (" + (data.data_mode || "live") + ").";
+          return;
+        }
+      } catch (_e) {}
+    }
+
+    try {
+      const data = await browserDirectInspect(mint);
+      renderInspector(data);
+      if (status) status.textContent = "Live browser audit loaded directly from Solana RPC, GeckoTerminal, Jupiter & RugCheck.";
+    } catch (err) {
+      if (status) status.textContent = "Inspect error: " + String(err);
+    }
+  };
+
+  window.previewBlinkMemo = async function() {
+    const mint = (document.getElementById("mint-input")?.value || "").trim();
+    const payer = (document.getElementById("payer-input")?.value || "").trim() || "11111111111111111111111111111111";
+    const status = document.getElementById("inspector-status");
+    const pre = document.getElementById("blink-json-pre");
+    if (!mint) return;
+    if (!lastAudit || lastAudit.mint_address !== mint) {
+      await window.inspectMint(mint);
+    }
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      try {
+        const res = await fetch("/api/actions/attest?mint=" + encodeURIComponent(mint), {
+          method: "POST",
+          headers: {"content-type": "application/json"},
+          body: JSON.stringify({account: payer})
+        });
+        if (res.ok) {
+          const txData = await res.json();
+          if (pre) pre.textContent = JSON.stringify(txData, null, 2);
+          if (status) status.textContent = "Unsigned Memo v2 transaction built via /api/actions/attest.";
+          return;
+        }
+      } catch (_e) {}
+    }
+    if (status) status.textContent = "Static page mode: Memo v2 tx signing requires `tailscout serve` or `tailscout blink <mint> --post --payer <pubkey>`.";
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const qEl = document.getElementById("table-filter");
+    if (qEl) qEl.addEventListener("input", applyFilters);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "1") {
+      const banner = document.getElementById("demo-banner");
+      if (banner) banner.style.display = "block";
+      if (DEMO_SNAPSHOTS.length) {
+        const m = DEMO_SNAPSHOTS[0];
+        renderInspector({
+          mint_address: m.mint, name: m.name, score: m.score,
+          data_mode: "demo_fixture (?demo=1)", slot: (m.checks || {}).slot ?? null,
+          authority_source: (m.checks || {}).authority_source ?? null,
+          flag_codes: m.flags || [], checks: m.checks || {}
+        });
+      }
+    }
+    applyFilters();
+  });
+})();
+</script>
+
 <section>
 <h2>🧠 Analyst notes</h2>
 <div class="card">
-<p class="muted">Mode: external analyst notes (analyst_notes.json)</p>
-<p><strong>ApeCoin (APE)</strong> — ApeCoin is the highest-scoring clean candidate this round at 57/100, on $52.3M of 24h volume and a +15.4% 24h move against a $46.2M market cap, with a full 25/25 volume subscore and the joint-best liquidity subscore of the clean group (17/25). The weakness is momentum at just 3/30, so this reads as a liquid large-cap drifting up on volume rather than a breakout forming. Blind spot: as a market-feed entry it carries no pool liquidity, pool age, or on-chain mint/freeze and holder-concentration checks, so &#x27;clean&#x27; means no engine flag fired, not verified on-chain safety.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 57/100 (momentum 3, volume 25, liquidity 17, age 12); 24h change +15.45%; 24h volume $52,341,046; market cap $46,201,507; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0462; SOL $61.90</div><p><strong>FIGHT (FIGHT)</strong> — FIGHT scores 54/100 with no flags, posting the strongest 24h move of the clean group at +21.3% on $49.1M of 24h volume and the largest market cap of the four at $59.2M. Its momentum subscore is only 4/30, so the gain looks more like a one-day volume spike than a sustained trend, and the volume subscore (21/25) is the weakest of the clean picks. Like the other market-feed names, it has no pool-level liquidity, age, or on-chain authority and holder checks in this scan, so the clean label is thinner than it looks.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 54/100 (momentum 4, volume 21, liquidity 17, age 12); 24h change +21.35%; 24h volume $49,102,401; market cap $59,226,878; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0289; SOL $61.90</div><p><strong>Portal (PORTAL)</strong> — Portal scores 54/100 with no flags, on a full 25/25 volume subscore from $41.7M of 24h volume and a +12.9% 24h move at a $16.4M market cap — the second-smallest cap of the clean group, so the same volume moves it further. The catch is momentum at 3/30: the volume is real but the price is not accelerating with it, which is the profile of a name being traded, not one breaking out. As a market-feed entry there are no pool liquidity, pool age, or on-chain mint/freeze and top-10 holder checks, so treat &#x27;no flags&#x27; as &#x27;no signal either way&#x27; on token safety.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 54/100 (momentum 3, volume 25, liquidity 14, age 12); 24h change +12.92%; 24h volume $41,707,288; market cap $16,414,840; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0184; SOL $61.90</div><p><strong>Bubblemaps (BMT)</strong> — Bubblemaps rounds out the clean top four at 52/100, with $23.3M of 24h volume, a full 25/25 volume subscore, and the smallest market cap of the group at $11.0M. Its +9.6% 24h move is the weakest price action among the clean picks and momentum is only 2/30, the weakest of the four, so there is little evidence of a trend forming — this is volume without direction. As with the other three, the scan has no pool liquidity, pool age, or on-chain checks for it, so the absence of flags is a data gap as much as a clean bill of health.</p><div class="muted">source: CoinGecko market payload, scan 20261209T214548Z: score 52/100 (momentum 2, volume 25, liquidity 13, age 12); 24h change +9.64%; 24h volume $23,304,204; market cap $10,952,417; liquidity_usd/age_hours/checks all null in this feed</div><div class="muted">source: Same scan: price $0.0140; SOL $61.90</div><p><strong>TWO / SOL</strong> — TWO carries the most flags in the scan — seven — and is the single most dangerous-looking candidate: only $57,561 of liquidity against $2.26M of 24h volume (39.3x churn), a pool just 9.6 hours old, and a +2,025.9% 24h move that is already reversing at -17.5% in the last hour. Both mint and freeze authorities are still active on-chain, so the creator can dilute supply and freeze sellers, and the top 10 holders control 22.5% of supply across only 2,815 holders. Its score is only 35/100 despite the 20x gain, which is the engine correctly refusing to reward a thin, brand-new, authority-active pool.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 35/100 (momentum 11, volume 8, liquidity 6, age 10); flags THIN_LIQUIDITY, OVERHEATED, HIGH_CHURN, HOURLY_CHURN, BRAND_NEW, MINT_AUTHORITY_ACTIVE, FREEZE_AUTHORITY_ACTIVE</div><div class="muted">source: Same scan: liquidity $57,561; 24h volume $2,263,566; vol/liq 39.33; age 9.59h; 24h change +2,025.95%; 6h change +210.01%; 1h change -17.46%; buys 28,691 / sells 23,270; tx 51,961</div><div class="muted">source: CoinGecko token info via checks: mint_authority_active true, freeze_authority_active true, cg_top10_share 0.2249, gt_score 77.40, holders 2,815, dev_holding_pct 0.04</div><p><strong>LIANG / SOL</strong> — LIANG is the scan&#x27;s outright crash case at 39/100 with five flags: -69.8% over 24h, -21.0% over 6h and still -9.8% in the last hour, so the fall is ongoing rather than a completed flush. The pool holds only $30,157 of liquidity against $522,163 of 24h volume (17.3x churn), and at 164.6 hours old this is not a newborn — it is an established pool bleeding out. Mint and freeze authorities are both active and the top 10 hold 27.9% of supply, so the remaining holders are exposed to a creator who can still mint and freeze.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 39/100 (momentum 0, volume 15, liquidity 4, age 20); flags THIN_LIQUIDITY, CRASH, HIGH_CHURN, MINT_AUTHORITY_ACTIVE, FREEZE_AUTHORITY_ACTIVE</div><div class="muted">source: Same scan: liquidity $30,157; 24h volume $522,163; vol/liq 17.32; age 164.63h; 24h change -69.79%; 6h change -20.98%; 1h change -9.83%; buys 6,004 / sells 5,563; tx 11,567</div><div class="muted">source: CoinGecko token info via checks: mint_authority_active true, freeze_authority_active true, cg_top10_share 0.2786, gt_score 71.43, holders 1,701, dev_holding_pct 0.14</div><p><strong>JOSE / SOL</strong> — JOSE has the lowest score of the flagged group at 20/100 with five flags, on just $11,612 of liquidity against $719,270 of 24h volume — a 61.9x vol/liq ratio, so any exit moves the price violently. The +53.7% 24h print is misleading: the last 6 hours are -16.2% and the last hour alone is -31.0%, the exact momentum divergence the engine flagged, on a pool only 11.8 hours old. On-chain checks did not run for this pool in this scan, so mint/freeze authority and top-10 concentration are unknown — the risk is unpriced, not absent.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 20/100 (momentum 1, volume 8, liquidity 1, age 10); flags THIN_LIQUIDITY, HIGH_CHURN, MOMENTUM_DIVERGENCE, HOURLY_CHURN, BRAND_NEW</div><div class="muted">source: Same scan: liquidity $11,612; 24h volume $719,270; vol/liq 61.94; age 11.76h; 24h change +53.72%; 6h change -16.19%; 1h change -31.01%; buys 14,146 / sells 10,806; tx 24,952; checks null — no mint/freeze or holder data in this scan</div><p><strong>RUMORS / SOL</strong> — RUMORS shows the most extreme churn in the scan: $3.44M of 24h volume against just $19,676 of liquidity, a 174.6x vol/liq ratio, on a pool only 24.0 hours old. The 92,886 transactions in 24h (50,857 buys vs 42,029 sells) look active, but the price has already turned — +116.1% over 24h against -59.1% over 6h and -38.8% in the last hour — so the crowd is exiting into almost no depth. On-chain checks did not run for this pool in this scan, so mint/freeze authority and top-10 concentration are unknown; treat it as a collapsing momentum trade, never a hold.</p><div class="muted">source: CoinGecko onchain pool payload, scan 20261209T214548Z: score 30/100 (momentum 10, volume 8, liquidity 2, age 10); flags THIN_LIQUIDITY, HIGH_CHURN, MOMENTUM_DIVERGENCE, BRAND_NEW</div><div class="muted">source: Same scan: liquidity $19,676; 24h volume $3,435,091; vol/liq 174.58; age 23.98h; 24h change +116.08%; 6h change -59.12%; 1h change -38.75%; buys 50,857 / sells 42,029; tx 92,886; checks null — no mint/freeze or holder data in this scan</div>
+<p class="muted">Mode: deterministic template (no LLM configured)</p>
+<p><strong>Punch / SOL</strong> — Punch / SOL scores 59/100 with no risk flags: 24h move +62.5% (momentum 13/30); volume/liquidity 3.6x (volume 25/25); depth $111,320 (liquidity 9/25). On-chain: mint authority renounced, freeze renounced, top-10 holder share 36%. Exitability: Jupiter round-trip impact 1.98%.</p><div class="muted">source: [tc-02] CoinGecko / GeckoTerminal onchain pool payload: score 59/100 (momentum 13, volume 25, liquidity 9, age 12)</div><div class="muted">source: [tc-03] Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com) slot 479655333: mint renounced, freeze renounced, top-10 share 36%</div><div class="muted">source: [tc-04] Jupiter v1 + RugCheck: routable=True, impact=1.98%, retention=98.0%</div><div class="muted">source: [tc-01] TailScout reportcard archive: 0 matured eval(s)</div><p><strong>TripleT / SOL</strong> — TripleT / SOL scores 55/100 with no risk flags: 24h move +52.1% (momentum 6/30); volume/liquidity 2.2x (volume 25/25); depth $290,630 (liquidity 12/25). On-chain: mint authority renounced, freeze renounced, top-10 holder share 25%. Exitability: Jupiter round-trip impact 0.10%.</p><div class="muted">source: [tc-05] CoinGecko / GeckoTerminal onchain pool payload: score 55/100 (momentum 6, volume 25, liquidity 12, age 12)</div><div class="muted">source: [tc-06] Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com) slot 479655367: mint renounced, freeze renounced, top-10 share 25%</div><div class="muted">source: [tc-07] Jupiter v1 + RugCheck: routable=True, impact=0.1%, retention=98.7%</div><div class="muted">source: [tc-01] TailScout reportcard archive: 0 matured eval(s)</div><p><strong>STONK / SOL</strong> — STONK / SOL scores 54/100 with no risk flags: 24h move +20.1% (momentum 5/30); volume/liquidity 1.6x (volume 20/25); depth $1,020,536 (liquidity 17/25). On-chain: mint authority unknown, freeze unknown, top-10 holder share unavailable.</p><div class="muted">source: [tc-08] CoinGecko / GeckoTerminal onchain pool payload: score 54/100 (momentum 5, volume 20, liquidity 17, age 12)</div><div class="muted">source: [tc-09] On-chain verification unavailable: mint unknown, freeze unknown, top-10 share unavailable</div><div class="muted">source: [tc-01] TailScout reportcard archive: 0 matured eval(s)</div><p><strong>TWO / SOL</strong> — TWO / SOL is flagged (THIN_LIQUIDITY, OVERHEATED, HIGH_CHURN, HOURLY_CHURN, BRAND_NEW) and capped at 49 (raw 52): only $66,924 of liquidity — even a modest sell can move the price violently or fail to exit. up +2,242% in 24h — parabolic moves like this usually retrace hard; late entries fund early exits.</p><div class="muted">source: [tc-10] CoinGecko / GeckoTerminal onchain pool payload + scoring.py / checks.py</div><p><strong>LDR / SOL</strong> — LDR / SOL is flagged (THIN_LIQUIDITY, HIGH_CHURN, BRAND_NEW) and capped at 49 (raw 50): only $23,438 of liquidity — even a modest sell can move the price violently or fail to exit. 24h volume is 42x the pool&#x27;s liquidity — churn this extreme often means wash trading or a crowd rushing the exit.</p><div class="muted">source: [tc-11] CoinGecko / GeckoTerminal onchain pool payload + scoring.py / checks.py</div><div class="muted">source: [tc-12] Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com)</div>
+</div>
+</section>
+
+<section id="agent-trace">
+<h2>🔍 Agent Tool Trace</h2>
+<div class="card">
+<p class="muted">Verifiable tool-call receipts executed by the TailScout agent during this scan.</p>
+<div class="table-wrap">
+<table>
+<tr><th>Call ID</th><th>Tool</th><th>Source</th><th>Arguments</th><th>Status</th></tr>
+<tr><td class='mono'>tc-01</td><td class='mono'>get_track_record_memory</td><td>TailScout reportcard archive (evaluations.jsonl)</td><td class='mono'>{}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-02</td><td class='mono'>get_pool_metrics</td><td>CoinGecko / GeckoTerminal onchain pool payload</td><td class='mono'>{&quot;key&quot;: &quot;A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-03</td><td class='mono'>get_solana_checks</td><td>Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com)</td><td class='mono'>{&quot;token_address&quot;: &quot;NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-04</td><td class='mono'>check_exit_liquidity</td><td>Jupiter v1 Swap Quote + RugCheck summary</td><td class='mono'>{&quot;token_address&quot;: &quot;NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-05</td><td class='mono'>get_pool_metrics</td><td>CoinGecko / GeckoTerminal onchain pool payload</td><td class='mono'>{&quot;key&quot;: &quot;3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-06</td><td class='mono'>get_solana_checks</td><td>Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com)</td><td class='mono'>{&quot;token_address&quot;: &quot;J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-07</td><td class='mono'>check_exit_liquidity</td><td>Jupiter v1 Swap Quote + RugCheck summary</td><td class='mono'>{&quot;token_address&quot;: &quot;J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-08</td><td class='mono'>get_pool_metrics</td><td>CoinGecko / GeckoTerminal onchain pool payload</td><td class='mono'>{&quot;key&quot;: &quot;AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-09</td><td class='mono'>get_solana_checks</td><td>On-chain verification unavailable</td><td class='mono'>{&quot;token_address&quot;: &quot;6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-10</td><td class='mono'>get_pool_metrics</td><td>CoinGecko / GeckoTerminal onchain pool payload</td><td class='mono'>{&quot;key&quot;: &quot;HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-11</td><td class='mono'>get_pool_metrics</td><td>CoinGecko / GeckoTerminal onchain pool payload</td><td class='mono'>{&quot;key&quot;: &quot;BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ&quot;}</td><td><span class="clean">✓ ok</span></td></tr><tr><td class='mono'>tc-12</td><td class='mono'>get_solana_checks</td><td>Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com)</td><td class='mono'>{&quot;token_address&quot;: &quot;63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump&quot;}</td><td><span class="clean">✓ ok</span></td></tr>
+</table>
+</div>
 </div>
 </section>
 
@@ -99,10 +597,10 @@ snapshot 24h and 72h later by re-pricing the exact pools. No snapshot has
 matured yet, so there is nothing honest to grade — and this page will not
 invent numbers.</p>
 <ul>
-<li>Snapshot entries archived: <strong>8098</strong>
-across <strong>37</strong> scan round(s)</li>
-<li>First snapshot: 2026-12-09T10:26:01.382485+00:00</li>
-<li>First 24h reconciliation matures: <strong>2026-12-10T10:26:01.382485+00:00 UTC</strong></li>
+<li>Snapshot entries archived: <strong>80</strong>
+across <strong>2</strong> scan round(s)</li>
+<li>First snapshot: 2026-12-10T03:53:43.462800+00:00</li>
+<li>First 24h reconciliation matures: <strong>2026-12-11T03:53:43.462800+00:00 UTC</strong></li>
 </ul>
 <p class="muted">Until then, the replay backtest below is the only performance
 evidence — and it is labelled as historical replay, not live track record.</p>
@@ -115,17 +613,19 @@ evidence — and it is labelled as historical replay, not live track record.</p>
 <p>The production scoring engine, run on what the market looked like
 <strong>-72h, -96h, -120h</strong>
 ago (rebuilt from CoinGecko OHLCV history), graded against what prices did next.
-36 (pool, instant) pairs across 12 pools
-of 13 attempted.</p>
+30 (pool, instant) pairs across 10 pools
+of 14 attempted.</p>
+<div class="table-wrap">
 <table>
 <tr><th>Cohort at replay</th><th>n (+24h)</th><th>mean +24h</th><th>went down</th><th>mean +72h</th></tr>
-<tr><td>🚩 Flagged</td><td>9</td><td>+50.7%</td>
-<td>22%</td><td>+251.2%</td></tr>
-<tr><td>Clean</td><td>27</td><td>+1.4%</td>
-<td>48%</td><td>+11.0%</td></tr>
+<tr><td>🚩 Flagged</td><td>5</td><td>+33.9%</td>
+<td>60%</td><td>+145.0%</td></tr>
+<tr><td>Clean</td><td>25</td><td>+6.9%</td>
+<td>24%</td><td>+15.4%</td></tr>
 </table>
-<p class="muted">SOL over the same windows: +24h -1.4% ·
-+72h +0.5%. Read this with its biases: the
+</div>
+<p class="muted">SOL over the same windows: +24h — ·
++72h —. Read this with its biases: the
 replay universe is today's trending pools, so pools that rugged after being
 flagged are missing (survivorship bias — replay understates the flags, which
 is why the live report card above is the primary evidence); current reserve
@@ -134,11 +634,13 @@ Full methodology in the repo README.</p>
 </div>
 </section>
 
-<p class="muted">Generated 2026-12-10T01:46:09.001497+00:00 UTC by TailScout ·
-<a href="https://github.com/luohaji595/tailscout">github.com/luohaji595/tailscout</a></p>
-<p class="muted">Data: <a href="https://www.coingecko.com">CoinGecko</a> API ·
-pool data via <a href="https://www.geckoterminal.com">GeckoTerminal</a> ·
-on-chain checks via the public Solana JSON-RPC.
+<p class="muted">Generated 2026-12-10T04:27:40.605830+00:00 UTC by TailScout ·
+<a href="https://github.com/luohaji595/tailscout" target="_blank" rel="noopener">github.com/luohaji595/tailscout</a></p>
+<p class="muted">Data: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> API ·
+pool data via <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> ·
+on-chain checks via <a href="https://solscan.io" target="_blank" rel="noopener">Solana JSON-RPC</a> ·
+exitability via <a href="https://jup.ag" target="_blank" rel="noopener">Jupiter</a> &amp;
+<a href="https://rugcheck.xyz" target="_blank" rel="noopener">RugCheck</a>.
 <strong>Scores and flags are TailScout's own model output — they are not
 CoinGecko fields, ratings, or endorsements.</strong> Research aid, not
 financial advice.</p>

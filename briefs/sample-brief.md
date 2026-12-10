@@ -1,335 +1,354 @@
-# TailScout Research Brief — DEMO (recorded data, not live)
+# TailScout Research Brief
 
-_Generated 2026-12-10 01:58 UTC · Data: CoinGecko API (Solana onchain pools + markets) · On-chain checks: Solana JSON-RPC_
+_Generated 2026-12-10 04:27 UTC · Data: CoinGecko API (Solana onchain pools + markets) · On-chain checks: Solana JSON-RPC_
 
-**SOL snapshot:** $60.81 (+1.0% in 24h)
-**Candidates scanned:** 64 (trending pools, new pools, megafilter, long-tail Solana-ecosystem markets) · **45 unflagged · 19 flagged**
+**SOL snapshot:** $60.98 (— in 24h)
+**Candidates scanned:** 40 (trending pools, new pools, megafilter, long-tail Solana-ecosystem markets) · **12 unflagged · 28 flagged**
 
 ## Top opportunities (unflagged only)
 
-### 1. CLAUDIA / SOL — score 57/100
+### 1. Punch / SOL — score 72/100
 
-- Price $0.015404 · 24h +18.2% · volume $1.4M · liquidity $578K
-- Score breakdown: momentum 5/30 · volume 25/25 · liquidity 15/25 · age 12/20
-- 24h move +18.2% (momentum 5/30)
-- volume/liquidity 2.5x (volume 25/25)
-- depth $578,264 (liquidity 15/25)
-- pool age 1536h (age 12/20)
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 20% · GT score 93/100
-- Verify: pool [Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr](https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr) · mint [2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM](https://www.geckoterminal.com/solana/tokens/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM)
+- Price $0.000339 · 24h +91.7% · volume $411K · liquidity $121K
+- Score breakdown: momentum 26/30 · volume 25/25 · liquidity 9/25 · age 12/20
+- 24h move +91.7% (momentum 26/30)
+- volume/liquidity 3.4x (volume 25/25)
+- depth $120,738 (liquidity 9/25)
+- pool age 7387h (age 12/20)
+- On-chain (Solana JSON-RPC): slot 479664874 · mint authority renounced · freeze authority renounced · top-10 holders 36% · Token-2022 (MetadataPointer, TokenMetadata) · GT score 76/100 · Jupiter exit impact 0.00%, retention 98.0%
+- Verify: pool [A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq](https://www.geckoterminal.com/solana/pools/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq) · mint [NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump](https://www.geckoterminal.com/solana/tokens/NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump) · Solscan [NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump](https://solscan.io/token/NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump)
 
-### 2. mihao / SOL — score 44/100
+### 2. TripleT / SOL — score 57/100
 
-- Price $0.002881 · 24h -15.0% · volume $350K · liquidity $207K
-- Score breakdown: momentum 0/30 · volume 21/25 · liquidity 11/25 · age 12/20
-- 24h move -15.0% (momentum 0/30)
-- volume/liquidity 1.7x (volume 21/25)
-- depth $206,845 (liquidity 11/25)
-- pool age 1089h (age 12/20)
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 26% · GT score 86/100
-- Verify: pool [Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz](https://www.geckoterminal.com/solana/pools/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz) · mint [4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump](https://www.geckoterminal.com/solana/tokens/4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump)
+- Price $0.002488 · 24h +52.2% · volume $657K · liquidity $289K
+- Score breakdown: momentum 8/30 · volume 25/25 · liquidity 12/25 · age 12/20
+- 24h move +52.2% (momentum 8/30)
+- volume/liquidity 2.3x (volume 25/25)
+- depth $288,820 (liquidity 12/25)
+- pool age 6932h (age 12/20)
+- On-chain (Solana JSON-RPC): slot 479664883 · mint authority renounced · freeze authority renounced · top-10 holders 25% · Token-2022 (MetadataPointer, TokenMetadata) · GT score 82/100 · Jupiter exit impact 0.88%, retention 98.7% · RugCheck LP locked 83.7%
+- Verify: pool [3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD](https://www.geckoterminal.com/solana/pools/3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD) · mint [J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump](https://www.geckoterminal.com/solana/tokens/J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump) · Solscan [J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump](https://solscan.io/token/J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump)
 
-### 3. CATE / SOL — score 39/100
+### 3. STONK / SOL — score 53/100
 
-- Price $0.020955 · 24h +11.3% · volume $545K · liquidity $1.3M
-- Score breakdown: momentum 4/30 · volume 5/25 · liquidity 18/25 · age 12/20
-- 24h move +11.3% (momentum 4/30)
-- volume/liquidity 0.4x (volume 5/25)
-- depth $1,322,934 (liquidity 18/25)
-- pool age 3273h (age 12/20)
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 17% · GT score 94/100
-- Verify: pool [HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3](https://www.geckoterminal.com/solana/pools/HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3) · mint [Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump](https://www.geckoterminal.com/solana/tokens/Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump)
+- Price $0.065271 · 24h +17.9% · volume $1.6M · liquidity $1.0M
+- Score breakdown: momentum 4/30 · volume 20/25 · liquidity 17/25 · age 12/20
+- 24h move +17.9% (momentum 4/30)
+- volume/liquidity 1.6x (volume 20/25)
+- depth $1,019,394 (liquidity 17/25)
+- pool age 3048h (age 12/20)
+- On-chain (Solana JSON-RPC): slot 479664889 · mint authority renounced · freeze authority renounced · top-10 holders — · Jupiter exit impact 0.11%, retention 99.9%
+- Verify: pool [AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg](https://www.geckoterminal.com/solana/pools/AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg) · mint [6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx](https://www.geckoterminal.com/solana/tokens/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx) · Solscan [6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx](https://solscan.io/token/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx)
 
-### 4. baton / PUMP — score 26/100
+### 4. CLAUDIA / SOL — score 52/100
 
-- Price $0.003466 · 24h +0.0% · volume $39K · liquidity $274K
-- Score breakdown: momentum 0/30 · volume 2/25 · liquidity 12/25 · age 12/20
-- 24h move +0.0% (momentum 0/30)
-- volume/liquidity 0.1x (volume 2/25)
-- depth $274,261 (liquidity 12/25)
-- pool age 2189h (age 12/20)
-- On-chain checks: unavailable this run (getAccountInfo failed: The read operation timed out)
-- Verify: pool [Cb7ZRgPLhji3Th7htXyKEqbXvNjPpeTvckXuWakBUhXu](https://www.geckoterminal.com/solana/pools/Cb7ZRgPLhji3Th7htXyKEqbXvNjPpeTvckXuWakBUhXu) · mint [Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump](https://www.geckoterminal.com/solana/tokens/Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump)
+- Price $0.013592 · 24h -4.9% · volume $1.2M · liquidity $548K
+- Score breakdown: momentum 1/30 · volume 25/25 · liquidity 14/25 · age 12/20
+- 24h move -4.9% (momentum 1/30)
+- volume/liquidity 2.3x (volume 25/25)
+- depth $548,448 (liquidity 14/25)
+- pool age 1539h (age 12/20)
+- On-chain (Solana JSON-RPC): slot 479664883 · mint authority renounced · freeze authority renounced · top-10 holders — · Token-2022 (MetadataPointer, TokenMetadata) · Jupiter exit impact 0.09%, retention 99.7% · RugCheck LP locked 64.6%
+- Verify: pool [Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr](https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr) · mint [2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM](https://www.geckoterminal.com/solana/tokens/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM) · Solscan [2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM](https://solscan.io/token/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM)
 
-## Listed coins (no pool checks)
+### 5. mihao / SOL — score 48/100
 
-_Market-feed candidates: listed coin — no pool checks. These have no Solana pool in this scan, so no on-chain verification ran; 'unflagged' here means no market-data flag fired, not verified safety._
-
-### Portal (PORTAL) — score 58/100
-
-- Price $0.017899 · 24h +36.0% · volume $57.7M · market cap $15.9M
-- Score breakdown: momentum 7/30 · volume 25/25 · liquidity 14/25 · age 12/20
-- Verify: CoinGecko [portal-2](https://www.coingecko.com/en/coins/portal-2)
-
-### ApeCoin (APE) — score 51/100
-
-- Price $0.041932 · 24h -5.8% · volume $38.7M · market cap $41.9M
-- Score breakdown: momentum 0/30 · volume 23/25 · liquidity 16/25 · age 12/20
-- Verify: CoinGecko [apecoin](https://www.coingecko.com/en/coins/apecoin)
-
-### Bubblemaps (BMT) — score 51/100
-
-- Price $0.013463 · 24h +4.8% · volume $16.8M · market cap $10.6M
-- Score breakdown: momentum 1/30 · volume 25/25 · liquidity 13/25 · age 12/20
-- Verify: CoinGecko [bubblemaps](https://www.coingecko.com/en/coins/bubblemaps)
-
-### Vine (VINE) — score 51/100
-
-- Price $0.007410 · 24h +9.9% · volume $13.1M · market cap $7.4M
-- Score breakdown: momentum 2/30 · volume 25/25 · liquidity 12/25 · age 12/20
-- Verify: CoinGecko [vine](https://www.coingecko.com/en/coins/vine)
-
-### Solayer (LAYER) — score 49/100
-
-- Price $0.034027 · 24h +1.8% · volume $11.0M · market cap $7.1M
-- Score breakdown: momentum 0/30 · volume 25/25 · liquidity 12/25 · age 12/20
-- Verify: CoinGecko [solayer](https://www.coingecko.com/en/coins/solayer)
+- Price $0.002434 · 24h -18.9% · volume $389K · liquidity $190K
+- Score breakdown: momentum 0/30 · volume 25/25 · liquidity 11/25 · age 12/20
+- 24h move -18.9% (momentum 0/30)
+- volume/liquidity 2.0x (volume 25/25)
+- depth $190,002 (liquidity 11/25)
+- pool age 1092h (age 12/20)
+- On-chain (Solana JSON-RPC): slot 479664887 · mint authority renounced · freeze authority renounced · top-10 holders — · Token-2022 (MetadataPointer, TokenMetadata)
+- Verify: pool [Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz](https://www.geckoterminal.com/solana/pools/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz) · mint [4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump](https://www.geckoterminal.com/solana/tokens/4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump) · Solscan [4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump](https://solscan.io/token/4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump)
 
 ## Analyst notes
 
-_Mode: deterministic template (no LLM configured) · generated 2026-12-10T01:58:46.741549+00:00_
+_Mode: deterministic template (no LLM configured) · generated 2026-12-10T04:27:24.683213+00:00_
 
-**Portal (PORTAL)** — Portal (PORTAL) is the cleanest profile in this scan at 58/100 with no risk flags: 24h move +36.0% (momentum 7/30); 24h volume $57,715,141 (volume 25/25); depth $15,948,536 (liquidity 14/25).
-  - source: CoinGecko pool payload: score 58/100 (momentum 7, volume 25, liquidity 14, age 12)
+**Punch / SOL** — Punch / SOL scores 72/100 with no risk flags: 24h move +91.7% (momentum 26/30); volume/liquidity 3.4x (volume 25/25); depth $120,738 (liquidity 9/25). On-chain: mint authority renounced, freeze renounced, top-10 holder share 36%. Exitability: Jupiter round-trip impact 0.00%.
+  - source: \[tc-02\] CoinGecko / GeckoTerminal onchain pool payload: score 72/100 (momentum 26, volume 25, liquidity 9, age 12)
+  - source: \[tc-03\] Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com) slot 479664874: mint renounced, freeze renounced, top-10 share 36%
+  - source: \[tc-04\] Jupiter v1 + RugCheck: routable=True, impact=0.0%, retention=98.0%
+  - source: \[tc-01\] TailScout reportcard archive: 0 matured eval(s)
 
-**CLAUDIA / SOL** — CLAUDIA / SOL is the cleanest profile in this scan at 57/100 with no risk flags: 24h move +18.2% (momentum 5/30); volume/liquidity 2.5x (volume 25/25); depth $578,264 (liquidity 15/25). On-chain: mint authority renounced, top-10 holder share None.
-  - source: CoinGecko pool payload: score 57/100 (momentum 5, volume 25, liquidity 15, age 12)
-  - source: Solana RPC getAccountInfo: mint authority False, freeze authority False, top-10 share None
+**TripleT / SOL** — TripleT / SOL scores 57/100 with no risk flags: 24h move +52.2% (momentum 8/30); volume/liquidity 2.3x (volume 25/25); depth $288,820 (liquidity 12/25). On-chain: mint authority renounced, freeze renounced, top-10 holder share 25%. Exitability: Jupiter round-trip impact 0.88%.
+  - source: \[tc-05\] CoinGecko / GeckoTerminal onchain pool payload: score 57/100 (momentum 8, volume 25, liquidity 12, age 12)
+  - source: \[tc-06\] Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com) slot 479664883: mint renounced, freeze renounced, top-10 share 25%
+  - source: \[tc-07\] Jupiter v1 + RugCheck: routable=True, impact=0.88%, retention=98.71%
+  - source: \[tc-01\] TailScout reportcard archive: 0 matured eval(s)
 
-**ApeCoin (APE)** — ApeCoin (APE) is the cleanest profile in this scan at 51/100 with no risk flags: 24h move -5.8% (momentum 0/30); 24h volume $38,698,281 (volume 23/25); depth $41,931,546 (liquidity 16/25).
-  - source: CoinGecko pool payload: score 51/100 (momentum 0, volume 23, liquidity 16, age 12)
+**STONK / SOL** — STONK / SOL scores 53/100 with no risk flags: 24h move +17.9% (momentum 4/30); volume/liquidity 1.6x (volume 20/25); depth $1,019,394 (liquidity 17/25). On-chain: mint authority renounced, freeze renounced, top-10 holder share unavailable. Exitability: Jupiter round-trip impact 0.11%.
+  - source: \[tc-08\] CoinGecko / GeckoTerminal onchain pool payload: score 53/100 (momentum 4, volume 20, liquidity 17, age 12)
+  - source: \[tc-09\] Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com) slot 479664889: mint renounced, freeze renounced, top-10 share unavailable
+  - source: \[tc-10\] Jupiter v1 + RugCheck: routable=True, impact=0.11%, retention=99.94%
+  - source: \[tc-01\] TailScout reportcard archive: 0 matured eval(s)
 
-**LAURA / WBTC** — LAURA / WBTC is flagged (THIN_LIQUIDITY, HIGH_CHURN) and scored 49/100: only $47,641 of liquidity — even a modest sell can move the price violently or fail to exit. 24h volume is 11x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit.
-  - source: CoinGecko pool payload + scoring thresholds in tailscout/scoring.py; on-chain checks in tailscout/checks.py
+**REVBTC / SOL** — REVBTC / SOL is flagged (OVERHEATED, HIGH_CHURN, HOURLY_CHURN, BRAND_NEW) and capped at 49 (raw 61): up +752% in 24h — parabolic moves like this usually retrace hard; late entries fund early exits. 24h volume is 16x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit.
+  - source: \[tc-11\] CoinGecko / GeckoTerminal onchain pool payload + scoring.py / checks.py
 
-**ALM / SOL** — ALM / SOL is flagged (THIN_LIQUIDITY, OVERHEATED, HOURLY_CHURN, BRAND_NEW) and capped at 49 (raw 55): only $3 of liquidity — even a modest sell can move the price violently or fail to exit. up +5,838% in 24h — parabolic moves like this usually retrace hard; late entries fund early exits.
-  - source: CoinGecko pool payload + scoring thresholds in tailscout/scoring.py; on-chain checks in tailscout/checks.py
+**QCATE / SOL** — QCATE / SOL is flagged (THIN_LIQUIDITY, HOURLY_CHURN, BRAND_NEW) and capped at 49 (raw 52): only $3,180 of liquidity — even a modest sell can move the price violently or fail to exit. the last hour alone traded 2.0x the pool's entire liquidity ($6,354 vs $3,180) — turnover this violent is bot/wash territory, and real exits get crushed.
+  - source: \[tc-12\] CoinGecko / GeckoTerminal onchain pool payload + scoring.py / checks.py
+  - source: \[tc-13\] Solana JSON-RPC getAccountInfo (https://api.mainnet-beta.solana.com)
 
 ## Risk alerts
 
-### LAURA / WBTC — score 49/100 — THIN_LIQUIDITY, HIGH_CHURN
+### REVBTC / SOL — score 49/100 — OVERHEATED, HIGH_CHURN, HOURLY_CHURN, BRAND_NEW
 
-Price $0.000269 · 24h -17.6% · volume $506K · liquidity $48K
-- **THIN_LIQUIDITY:** only $47,641 of liquidity — even a modest sell can move the price violently or fail to exit
-- **HIGH_CHURN:** 24h volume is 11x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
-- On-chain checks: unavailable this run (getAccountInfo failed: The read operation timed out)
-- Verify: pool [8XaK2NrSqHPvKPEAGb8emmzZn9iRQ2QPcxDcqT8picfW](https://www.geckoterminal.com/solana/pools/8XaK2NrSqHPvKPEAGb8emmzZn9iRQ2QPcxDcqT8picfW) · mint [CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH](https://www.geckoterminal.com/solana/tokens/CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH)
+Price $0.002381 · 24h +752.4% · volume $1.7M · liquidity $107K
+- **OVERHEATED:** up +752% in 24h — parabolic moves like this usually retrace hard; late entries fund early exits
+- **HIGH_CHURN:** 24h volume is 16x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
+- **HOURLY_CHURN:** the last hour alone traded 1.2x the pool's entire liquidity ($131,488 vs $106,792) — turnover this violent is bot/wash territory, and real exits get crushed
+- **BRAND_NEW:** pool is only 8.0h old — no track record; new pools are where most rug pulls happen
+- On-chain (source unknown): mint authority unknown · freeze authority unknown · top-10 holders — · Jupiter exit impact 0.84%, retention 98.8% · RugCheck LP locked 100.0%
+- Verify: pool [6Vu44AUTKggQQWPd7iRigip827qvTXkwo7Lx7Jz6byDP](https://www.geckoterminal.com/solana/pools/6Vu44AUTKggQQWPd7iRigip827qvTXkwo7Lx7Jz6byDP) · mint [F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump](https://www.geckoterminal.com/solana/tokens/F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump) · Solscan [F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump](https://solscan.io/token/F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump)
 
-### ALM / SOL — score 49/100 — THIN_LIQUIDITY, OVERHEATED, HOURLY_CHURN, BRAND_NEW
+### QCATE / SOL — score 49/100 — THIN_LIQUIDITY, HOURLY_CHURN, BRAND_NEW
 
-Price $0.000113 · 24h +5838.1% · volume $4 · liquidity $3
-- **THIN_LIQUIDITY:** only $3 of liquidity — even a modest sell can move the price violently or fail to exit
-- **OVERHEATED:** up +5,838% in 24h — parabolic moves like this usually retrace hard; late entries fund early exits
-- **HOURLY_CHURN:** the last hour alone traded 1.2x the pool's entire liquidity ($4 vs $3) — turnover this violent is bot/wash territory, and real exits get crushed
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders — · GT score 41/100
-- Verify: pool [71Vg3TadL1bfZ2BUon5xANjDCSWsSP6G95vwkzhWdgMW](https://www.geckoterminal.com/solana/pools/71Vg3TadL1bfZ2BUon5xANjDCSWsSP6G95vwkzhWdgMW) · mint [AUAZQwFAaGmmeD749DLwjfyUtfUa6PGPsnN3pQ1jxHRy](https://www.geckoterminal.com/solana/tokens/AUAZQwFAaGmmeD749DLwjfyUtfUa6PGPsnN3pQ1jxHRy)
+Price $0.000005 · 24h +64.7% · volume $6K · liquidity $3K
+- **THIN_LIQUIDITY:** only $3,180 of liquidity — even a modest sell can move the price violently or fail to exit
+- **HOURLY_CHURN:** the last hour alone traded 2.0x the pool's entire liquidity ($6,354 vs $3,180) — turnover this violent is bot/wash territory, and real exits get crushed
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- On-chain (Solana JSON-RPC): slot 479664884 · mint authority renounced · freeze authority renounced · top-10 holders — · Token-2022 (MetadataPointer, TokenMetadata)
+- Verify: pool [7b3cmdwKd8b2ef6i8AZMKcrP63ngUnDW8Hk1jAUXpKag](https://www.geckoterminal.com/solana/pools/7b3cmdwKd8b2ef6i8AZMKcrP63ngUnDW8Hk1jAUXpKag) · mint [57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump](https://www.geckoterminal.com/solana/tokens/57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump) · Solscan [57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump](https://solscan.io/token/57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump)
 
-### FUNNY / SOL — score 47/100 — THIN_LIQUIDITY
+### TWO / SOL — score 46/100 — THIN_LIQUIDITY, OVERHEATED, HIGH_CHURN, BRAND_NEW
 
-Price $0.000424 · 24h +27.9% · volume $46K · liquidity $43K
-- **THIN_LIQUIDITY:** only $42,749 of liquidity — even a modest sell can move the price violently or fail to exit
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 35% · GT score 52/100
-- Verify: pool [DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc](https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc) · mint [GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump](https://www.geckoterminal.com/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump)
+Price $0.000715 · 24h +2549.5% · volume $3.1M · liquidity $71K
+- **THIN_LIQUIDITY:** only $70,665 of liquidity — even a modest sell can move the price violently or fail to exit
+- **OVERHEATED:** up +2,549% in 24h — parabolic moves like this usually retrace hard; late entries fund early exits
+- **HIGH_CHURN:** 24h volume is 43x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
+- **BRAND_NEW:** pool is only 16.3h old — no track record; new pools are where most rug pulls happen
+- On-chain (Solana JSON-RPC): slot 479664892 · mint authority renounced · freeze authority renounced · top-10 holders — · Token-2022 (MetadataPointer, TokenMetadata)
+- Verify: pool [HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo](https://www.geckoterminal.com/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo) · mint [7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump](https://www.geckoterminal.com/solana/tokens/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump) · Solscan [7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump](https://solscan.io/token/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump)
 
-### BITCAT / SOL — score 45/100 — THIN_LIQUIDITY, HIGH_CHURN, HOURLY_CHURN
+### NEBULA / SOL — score 41/100 — THIN_LIQUIDITY, OVERHEATED, BRAND_NEW
 
-Price $0.000307 · 24h +10.2% · volume $1.5M · liquidity $38K
-- **THIN_LIQUIDITY:** only $37,863 of liquidity — even a modest sell can move the price violently or fail to exit
-- **HIGH_CHURN:** 24h volume is 40x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
-- **HOURLY_CHURN:** the last hour alone traded 1.6x the pool's entire liquidity ($60,242 vs $37,863) — turnover this violent is bot/wash territory, and real exits get crushed
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 10% · GT score 75/100
-- Verify: pool [SwXRqtT7AwkwfVJSrHKcXXbeHY8GX9J89Ciqyb2aSp8](https://www.geckoterminal.com/solana/pools/SwXRqtT7AwkwfVJSrHKcXXbeHY8GX9J89Ciqyb2aSp8) · mint [EiM3h4mnZR9xuWysArnUSJoR577gWNxDfY2QLFTYpump](https://www.geckoterminal.com/solana/tokens/EiM3h4mnZR9xuWysArnUSJoR577gWNxDfY2QLFTYpump)
+Price $0.000051 · 24h +2781.7% · volume $0 · liquidity $0
+- **THIN_LIQUIDITY:** only $0 of liquidity — even a modest sell can move the price violently or fail to exit
+- **OVERHEATED:** up +2,782% in 24h — parabolic moves like this usually retrace hard; late entries fund early exits
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- On-chain (Solana JSON-RPC): slot 479664884 · mint authority renounced · freeze authority renounced · top-10 holders — · Token-2022 (MetadataPointer, TokenMetadata)
+- Verify: pool [C1z8L3VMtvaQf7Ypqvzt4xzGjNmVE5dJLQxS4JiHo2hg](https://www.geckoterminal.com/solana/pools/C1z8L3VMtvaQf7Ypqvzt4xzGjNmVE5dJLQxS4JiHo2hg) · mint [D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS](https://www.geckoterminal.com/solana/tokens/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS) · Solscan [D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS](https://solscan.io/token/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS)
 
-### HYMON / SOL — score 42/100 — THIN_LIQUIDITY, BRAND_NEW
+### LDR / SOL — score 40/100 — THIN_LIQUIDITY, HIGH_CHURN, BRAND_NEW
 
-Price $0.000004 · 24h +95.9% · volume $412 · liquidity $2K
-- **THIN_LIQUIDITY:** only $1,827 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders — · GT score 19/100
-- Verify: pool [DzCXBxRrwFximCBvY7pKe1K6FHLkrs6BroRzPC1gasoz](https://www.geckoterminal.com/solana/pools/DzCXBxRrwFximCBvY7pKe1K6FHLkrs6BroRzPC1gasoz) · mint [5F6v9G6qdoVF7NZc32MRqLGdFiypZWsgQT785Ry3cg7](https://www.geckoterminal.com/solana/tokens/5F6v9G6qdoVF7NZc32MRqLGdFiypZWsgQT785Ry3cg7)
+Price $0.000112 · 24h +390.8% · volume $983K · liquidity $23K
+- **THIN_LIQUIDITY:** only $22,629 of liquidity — even a modest sell can move the price violently or fail to exit
+- **HIGH_CHURN:** 24h volume is 43x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
+- **BRAND_NEW:** pool is only 22.7h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ](https://www.geckoterminal.com/solana/pools/BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ) · mint [63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump](https://www.geckoterminal.com/solana/tokens/63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump) · Solscan [63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump](https://solscan.io/token/63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump)
 
-### F(x)=ex / SOL — score 42/100 — THIN_LIQUIDITY, BRAND_NEW
+### FUNNY / SOL — score 40/100 — THIN_LIQUIDITY
 
-Price $0.000002 · 24h +71.0% · volume $1K · liquidity $2K
-- **THIN_LIQUIDITY:** only $2,194 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders — · GT score 20/100
-- Verify: pool [9VuW32Uz6Cr8UVx2vjx5ENyBS7g1emkKcdJ87fdiepNL](https://www.geckoterminal.com/solana/pools/9VuW32Uz6Cr8UVx2vjx5ENyBS7g1emkKcdJ87fdiepNL) · mint [Cc2BuWHKmEmeorS8yE1oZDVUNh5W5sq9i8RFTJgmi9eF](https://www.geckoterminal.com/solana/tokens/Cc2BuWHKmEmeorS8yE1oZDVUNh5W5sq9i8RFTJgmi9eF)
+Price $0.000398 · 24h +10.2% · volume $46K · liquidity $41K
+- **THIN_LIQUIDITY:** only $41,089 of liquidity — even a modest sell can move the price violently or fail to exit
+- Verify: pool [DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc](https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc) · mint [GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump](https://www.geckoterminal.com/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump) · Solscan [GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump](https://solscan.io/token/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump)
 
-### QI / SOL — score 40/100 — THIN_LIQUIDITY
+### LIANG / SOL — score 39/100 — THIN_LIQUIDITY, HIGH_CHURN
 
-Price $0.000532 · 24h -13.9% · volume $132K · liquidity $81K
-- **THIN_LIQUIDITY:** only $80,873 of liquidity — even a modest sell can move the price violently or fail to exit
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 27% · GT score 69/100
-- Verify: pool [cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn](https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn) · mint [8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ](https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ)
+Price $0.000144 · 24h -44.3% · volume $373K · liquidity $29K
+- **THIN_LIQUIDITY:** only $29,333 of liquidity — even a modest sell can move the price violently or fail to exit
+- **HIGH_CHURN:** 24h volume is 13x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
+- Verify: pool [J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi](https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi) · mint [h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump](https://www.geckoterminal.com/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump) · Solscan [h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump](https://solscan.io/token/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump)
 
-### RUMORS / SOL — score 36/100 — THIN_LIQUIDITY, HIGH_CHURN, MOMENTUM_DIVERGENCE
+### RUMORS / SOL — score 28/100 — THIN_LIQUIDITY, CRASH, HIGH_CHURN
 
-Price $0.000044 · 24h +77.5% · volume $3.0M · liquidity $15K
-- **THIN_LIQUIDITY:** only $15,473 of liquidity — even a modest sell can move the price violently or fail to exit
-- **HIGH_CHURN:** 24h volume is 193x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
-- **MOMENTUM_DIVERGENCE:** down -25% in the last hour despite being up +78% over 24h — momentum is rolling over; the day's buyers are becoming the exit liquidity
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 34% · GT score 72/100
-- Verify: pool [FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb](https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb) · mint [CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump](https://www.geckoterminal.com/solana/tokens/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump)
+Price $0.000020 · 24h -87.9% · volume $723K · liquidity $11K
+- **THIN_LIQUIDITY:** only $11,391 of liquidity — even a modest sell can move the price violently or fail to exit
+- **CRASH:** down -88% in 24h — falling-knife territory; something may be broken, exploited, or abandoned
+- **HIGH_CHURN:** 24h volume is 63x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
+- Verify: pool [FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb](https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb) · mint [CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump](https://www.geckoterminal.com/solana/tokens/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump) · Solscan [CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump](https://solscan.io/token/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump)
 
-### LIANG / SOL — score 31/100 — THIN_LIQUIDITY, HIGH_CHURN
+### GROKTORA / SOL — score 27/100 — BRAND_NEW
 
-Price $0.000238 · 24h -41.3% · volume $865K · liquidity $37K
-- **THIN_LIQUIDITY:** only $36,754 of liquidity — even a modest sell can move the price violently or fail to exit
-- **HIGH_CHURN:** 24h volume is 24x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 27% · GT score 75/100
-- Verify: pool [J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi](https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi) · mint [h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump](https://www.geckoterminal.com/solana/tokens/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump)
+Price $0.032390 · 24h +0.0% · volume $182K · liquidity $188K
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [89YccVhm1K6CEQec192EdCecEWPm9rm3JeYzgrk7JJiB](https://www.geckoterminal.com/solana/pools/89YccVhm1K6CEQec192EdCecEWPm9rm3JeYzgrk7JJiB) · mint [Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump](https://www.geckoterminal.com/solana/tokens/Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump) · Solscan [Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump](https://solscan.io/token/Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump)
 
-### Poppy / SOL — score 31/100 — THIN_LIQUIDITY, CRASH, HIGH_CHURN
+### wind / SOL — score 20/100 — THIN_LIQUIDITY, CRASH, HOURLY_CHURN, BRAND_NEW
 
-Price $0.000070 · 24h -72.7% · volume $476K · liquidity $20K
-- **THIN_LIQUIDITY:** only $19,900 of liquidity — even a modest sell can move the price violently or fail to exit
+Price $0.000000 · 24h -72.7% · volume $520 · liquidity $403
+- **THIN_LIQUIDITY:** only $403 of liquidity — even a modest sell can move the price violently or fail to exit
 - **CRASH:** down -73% in 24h — falling-knife territory; something may be broken, exploited, or abandoned
-- **HIGH_CHURN:** 24h volume is 24x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders 37% · GT score 71/100
-- Verify: pool [GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL](https://www.geckoterminal.com/solana/pools/GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL) · mint [6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8](https://www.geckoterminal.com/solana/tokens/6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8)
+- **HOURLY_CHURN:** the last hour alone traded 1.3x the pool's entire liquidity ($520 vs $403) — turnover this violent is bot/wash territory, and real exits get crushed
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [HUWrWiVFTbtzuJxhxAHGiXGgrcHgrGa52mTB2zkAVv2n](https://www.geckoterminal.com/solana/pools/HUWrWiVFTbtzuJxhxAHGiXGgrcHgrGa52mTB2zkAVv2n) · mint [FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump](https://www.geckoterminal.com/solana/tokens/FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump) · Solscan [FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump](https://solscan.io/token/FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump)
 
-### sol / SOL — score 30/100 — THIN_LIQUIDITY, CRASH, HOURLY_CHURN, BRAND_NEW
+### JOSE / SOL — score 19/100 — THIN_LIQUIDITY, HIGH_CHURN, BRAND_NEW
 
-Price $0.000000 · 24h -58.1% · volume $485 · liquidity $302
-- **THIN_LIQUIDITY:** only $302 of liquidity — even a modest sell can move the price violently or fail to exit
-- **CRASH:** down -58% in 24h — falling-knife territory; something may be broken, exploited, or abandoned
-- **HOURLY_CHURN:** the last hour alone traded 1.6x the pool's entire liquidity ($485 vs $302) — turnover this violent is bot/wash territory, and real exits get crushed
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- On-chain (Solana RPC + CoinGecko token info): mint authority renounced · freeze authority renounced · top-10 holders — · GT score 20/100
-- Verify: pool [ELrLjS6e6qWCVuj9FXg2j3z7yoX41hbLYnXZLrYDahxg](https://www.geckoterminal.com/solana/pools/ELrLjS6e6qWCVuj9FXg2j3z7yoX41hbLYnXZLrYDahxg) · mint [Ba2ay3oMcPqNFNcsMbFy1oc57KkrLBEmKoMdN35Ypump](https://www.geckoterminal.com/solana/tokens/Ba2ay3oMcPqNFNcsMbFy1oc57KkrLBEmKoMdN35Ypump)
+Price $0.000033 · 24h +25.1% · volume $764K · liquidity $13K
+- **THIN_LIQUIDITY:** only $12,612 of liquidity — even a modest sell can move the price violently or fail to exit
+- **HIGH_CHURN:** 24h volume is 61x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
+- **BRAND_NEW:** pool is only 18.5h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH](https://www.geckoterminal.com/solana/pools/DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH) · mint [nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ](https://www.geckoterminal.com/solana/tokens/nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ) · Solscan [nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ](https://solscan.io/token/nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ)
 
-### GOONLESS / RDDT — score 18/100 — THIN_LIQUIDITY, BRAND_NEW
+### Lone / SOL — score 19/100 — THIN_LIQUIDITY, BRAND_NEW
 
-Price $0.000003 · 24h +7.4% · volume $719 · liquidity $3K
-- **THIN_LIQUIDITY:** only $2,822 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- On-chain checks: unavailable this run (not in recorded fixture (demo mode); token_info: not in recorded fixture (demo mode))
-- Verify: pool [9m2zdr3h7fHh5wjN4t7kZZpfExo69So2z9Ka9h3dS3su](https://www.geckoterminal.com/solana/pools/9m2zdr3h7fHh5wjN4t7kZZpfExo69So2z9Ka9h3dS3su) · mint [DQt5dNehnWkxf8UpK9mYTg343atm4qrLe6Jep5NLpump](https://www.geckoterminal.com/solana/tokens/DQt5dNehnWkxf8UpK9mYTg343atm4qrLe6Jep5NLpump)
+Price $0.000002 · 24h +25.0% · volume $9 · liquidity $2K
+- **THIN_LIQUIDITY:** only $1,692 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.1h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [Dt3L42c1ySt3dhnzWRgREqGakEY4JYVQGCc61ZG2qfVk](https://www.geckoterminal.com/solana/pools/Dt3L42c1ySt3dhnzWRgREqGakEY4JYVQGCc61ZG2qfVk) · mint [DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump](https://www.geckoterminal.com/solana/tokens/DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump) · Solscan [DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump](https://solscan.io/token/DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump)
 
-### GETPAID / SOL — score 17/100 — THIN_LIQUIDITY, CRASH, BRAND_NEW
+### CAT / SOL — score 18/100 — THIN_LIQUIDITY, CRASH, HIGH_CHURN, BRAND_NEW
 
-Price $0.000000 · 24h -83.0% · volume $343 · liquidity $596
-- **THIN_LIQUIDITY:** only $596 of liquidity — even a modest sell can move the price violently or fail to exit
+Price $0.000005 · 24h -83.0% · volume $883K · liquidity $4K
+- **THIN_LIQUIDITY:** only $4,184 of liquidity — even a modest sell can move the price violently or fail to exit
 - **CRASH:** down -83% in 24h — falling-knife territory; something may be broken, exploited, or abandoned
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- Verify: pool [CKhjBoobrjLgL3g4hhZayQKoSZrQ2ubSRwgzU2EDjktt](https://www.geckoterminal.com/solana/pools/CKhjBoobrjLgL3g4hhZayQKoSZrQ2ubSRwgzU2EDjktt) · mint [491QVq8CgkYakKM2rwTJeWg4toYnirx3guyXBWytpump](https://www.geckoterminal.com/solana/tokens/491QVq8CgkYakKM2rwTJeWg4toYnirx3guyXBWytpump)
+- **HIGH_CHURN:** 24h volume is 211x the pool's liquidity — churn this extreme often means wash trading or a crowd rushing the exit
+- **BRAND_NEW:** pool is only 5.9h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [7ZGiDSzYnz6i4M2XitEjcVztJyo7YFio5PeC85aL8XxM](https://www.geckoterminal.com/solana/pools/7ZGiDSzYnz6i4M2XitEjcVztJyo7YFio5PeC85aL8XxM) · mint [9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat](https://www.geckoterminal.com/solana/tokens/9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat) · Solscan [9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat](https://solscan.io/token/9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat)
 
-### OTTER / SOL — score 16/100 — THIN_LIQUIDITY, BRAND_NEW
+### SATOSHI / SOL — score 16/100 — THIN_LIQUIDITY, BRAND_NEW
 
-Price $0.000000 · 24h -42.9% · volume $175 · liquidity $342
-- **THIN_LIQUIDITY:** only $342 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- Verify: pool [3e6oDy78arupBmJGGwH1iPFyj3P6ALjZfZEeLrbc5nvh](https://www.geckoterminal.com/solana/pools/3e6oDy78arupBmJGGwH1iPFyj3P6ALjZfZEeLrbc5nvh) · mint [3r5sdMdDf1oYsp9X4te7zANRVmYYY7tNdWWbQhvipump](https://www.geckoterminal.com/solana/tokens/3r5sdMdDf1oYsp9X4te7zANRVmYYY7tNdWWbQhvipump)
+Price $0.000002 · 24h +15.5% · volume $161 · liquidity $2K
+- **THIN_LIQUIDITY:** only $1,566 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [BiybsqyYd1jds8hXQWQ2C6rnNoGTRSTmws5mVH2F3wpZ](https://www.geckoterminal.com/solana/pools/BiybsqyYd1jds8hXQWQ2C6rnNoGTRSTmws5mVH2F3wpZ) · mint [2ss1HJqbozByUy9mUxSbhkvdsv7JwwncfQcBSRVGpump](https://www.geckoterminal.com/solana/tokens/2ss1HJqbozByUy9mUxSbhkvdsv7JwwncfQcBSRVGpump) · Solscan [2ss1HJqbozByUy9mUxSbhkvdsv7JwwncfQcBSRVGpump](https://solscan.io/token/2ss1HJqbozByUy9mUxSbhkvdsv7JwwncfQcBSRVGpump)
 
-### PQC / SOL — score 15/100 — THIN_LIQUIDITY, BRAND_NEW
+### 币 / SOL — score 15/100 — THIN_LIQUIDITY, BRAND_NEW
 
-Price $0.000003 · 24h +1.1% · volume $701 · liquidity $2K
-- **THIN_LIQUIDITY:** only $2,191 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- Verify: pool [9sGppSE9jEjKbTiLVTdRSbt1NUcEqGtGrbEPvburhH4k](https://www.geckoterminal.com/solana/pools/9sGppSE9jEjKbTiLVTdRSbt1NUcEqGtGrbEPvburhH4k) · mint [GjWgwRkcsusqgkM71hmnReDgQFywNqcnbN4JsDA4pump](https://www.geckoterminal.com/solana/tokens/GjWgwRkcsusqgkM71hmnReDgQFywNqcnbN4JsDA4pump)
+Price $0.000002 · 24h -20.3% · volume $1K · liquidity $2K
+- **THIN_LIQUIDITY:** only $1,645 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [EBxSYap5MpqsQJbrbF1E9uyyqDy8c5sojDKXKTBFreX4](https://www.geckoterminal.com/solana/pools/EBxSYap5MpqsQJbrbF1E9uyyqDy8c5sojDKXKTBFreX4) · mint [DvotNGDTi4GraxXvY2m21NsE2JZat5nPhH6mzmXtpump](https://www.geckoterminal.com/solana/tokens/DvotNGDTi4GraxXvY2m21NsE2JZat5nPhH6mzmXtpump) · Solscan [DvotNGDTi4GraxXvY2m21NsE2JZat5nPhH6mzmXtpump](https://solscan.io/token/DvotNGDTi4GraxXvY2m21NsE2JZat5nPhH6mzmXtpump)
 
-### FLYM / SOL — score 15/100 — THIN_LIQUIDITY, CRASH, BRAND_NEW
+### ALM / SOL — score 15/100 — THIN_LIQUIDITY, BRAND_NEW
 
-Price $0.000000 · 24h -61.2% · volume $140 · liquidity $377
-- **THIN_LIQUIDITY:** only $377 of liquidity — even a modest sell can move the price violently or fail to exit
-- **CRASH:** down -61% in 24h — falling-knife territory; something may be broken, exploited, or abandoned
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- Verify: pool [AWMP9qPaLxmUBc94yW9Qk1u3bLsWZXsExbbK8meDcVWN](https://www.geckoterminal.com/solana/pools/AWMP9qPaLxmUBc94yW9Qk1u3bLsWZXsExbbK8meDcVWN) · mint [FLjXbg9svw1BTdjWFvUyUG9sEHTMTX1udakjyHbpump](https://www.geckoterminal.com/solana/tokens/FLjXbg9svw1BTdjWFvUyUG9sEHTMTX1udakjyHbpump)
+Price $0.000015 · 24h +10.4% · volume $690 · liquidity $27K
+- **THIN_LIQUIDITY:** only $26,640 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [7cfUWM82z8jTaMmjv3gK7z5Mnn99i6MXdMRmaPdue12w](https://www.geckoterminal.com/solana/pools/7cfUWM82z8jTaMmjv3gK7z5Mnn99i6MXdMRmaPdue12w) · mint [56s8MVgg2bwZZHa1tFDZw337etePqzUserzHxdUYi9u8](https://www.geckoterminal.com/solana/tokens/56s8MVgg2bwZZHa1tFDZw337etePqzUserzHxdUYi9u8) · Solscan [56s8MVgg2bwZZHa1tFDZw337etePqzUserzHxdUYi9u8](https://solscan.io/token/56s8MVgg2bwZZHa1tFDZw337etePqzUserzHxdUYi9u8)
 
-### LOWRISE / wXMR — score 11/100 — THIN_LIQUIDITY, BRAND_NEW
+### TB1ZWC7PPEC2A / WBTC — score 12/100 — THIN_LIQUIDITY, BRAND_NEW
 
-Price $0.000003 · 24h -1.8% · volume $136 · liquidity $2K
-- **THIN_LIQUIDITY:** only $2,407 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- Verify: pool [7568fey7SstJZaCTMaSrG7D3zo7KQkGCedznKrXy5NVZ](https://www.geckoterminal.com/solana/pools/7568fey7SstJZaCTMaSrG7D3zo7KQkGCedznKrXy5NVZ) · mint [BSrmUqcbyWQCYg4snCwvUwRwYAuE9rWeoWBxEufvpump](https://www.geckoterminal.com/solana/tokens/BSrmUqcbyWQCYg4snCwvUwRwYAuE9rWeoWBxEufvpump)
+Price $0.000005 · 24h -0.2% · volume $2K · liquidity $4K
+- **THIN_LIQUIDITY:** only $3,750 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [4CA3A94vvcuaFzcUgkhLPz7C9tSa1KdipsUraxfWYf6p](https://www.geckoterminal.com/solana/pools/4CA3A94vvcuaFzcUgkhLPz7C9tSa1KdipsUraxfWYf6p) · mint [FYP3SHe3EKk8nMXrEVhQGAngT1D8YDScvZoKEMYapump](https://www.geckoterminal.com/solana/tokens/FYP3SHe3EKk8nMXrEVhQGAngT1D8YDScvZoKEMYapump) · Solscan [FYP3SHe3EKk8nMXrEVhQGAngT1D8YDScvZoKEMYapump](https://solscan.io/token/FYP3SHe3EKk8nMXrEVhQGAngT1D8YDScvZoKEMYapump)
 
-### WEIRDCAT / SOL — score 11/100 — THIN_LIQUIDITY, BRAND_NEW
+### QOGE / SOL — score 11/100 — THIN_LIQUIDITY, BRAND_NEW
 
-Price $0.000000 · 24h -48.1% · volume $34 · liquidity $710
-- **THIN_LIQUIDITY:** only $710 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- Verify: pool [ALJ2FJP1iJ23Qz82F8PW1P4mwguqftrCN55seaEoamF9](https://www.geckoterminal.com/solana/pools/ALJ2FJP1iJ23Qz82F8PW1P4mwguqftrCN55seaEoamF9) · mint [HZsFbfw8uJiD9v1dtbABuXXQXMZn52QQF8mHgMabpump](https://www.geckoterminal.com/solana/tokens/HZsFbfw8uJiD9v1dtbABuXXQXMZn52QQF8mHgMabpump)
+Price $0.000033 · 24h +0.0% · volume $0 · liquidity $0
+- **THIN_LIQUIDITY:** only $0 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [DS3X5uPfAbJpiz54YjnYn9EEknuT4zx5CvRZuu2beSYm](https://www.geckoterminal.com/solana/pools/DS3X5uPfAbJpiz54YjnYn9EEknuT4zx5CvRZuu2beSYm) · mint [5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs](https://www.geckoterminal.com/solana/tokens/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs) · Solscan [5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs](https://solscan.io/token/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs)
 
-### ALM / SOL — score 10/100 — THIN_LIQUIDITY, BRAND_NEW
+### NEBULA / SOL — score 10/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000044 · 24h +7.2% · volume $550 · liquidity $8K
+- **THIN_LIQUIDITY:** only $8,195 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [8bvYncgAbdPnHn5R8z42LpULDqQ23R3ZYJweTxCdg6sb](https://www.geckoterminal.com/solana/pools/8bvYncgAbdPnHn5R8z42LpULDqQ23R3ZYJweTxCdg6sb) · mint [D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS](https://www.geckoterminal.com/solana/tokens/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS) · Solscan [D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS](https://solscan.io/token/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS)
+
+### quant / WBTC — score 9/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000003 · 24h +0.4% · volume $1K · liquidity $3K
+- **THIN_LIQUIDITY:** only $2,549 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [CBk5A4qQJMCEZ7p76saGVAGpHmSkAdxzZ2DkiV5s1M9m](https://www.geckoterminal.com/solana/pools/CBk5A4qQJMCEZ7p76saGVAGpHmSkAdxzZ2DkiV5s1M9m) · mint [H6s6UHMhhjbXhgmHZe6eRWx7MWwhqFWCv7VAM5rL8YcB](https://www.geckoterminal.com/solana/tokens/H6s6UHMhhjbXhgmHZe6eRWx7MWwhqFWCv7VAM5rL8YcB) · Solscan [H6s6UHMhhjbXhgmHZe6eRWx7MWwhqFWCv7VAM5rL8YcB](https://solscan.io/token/H6s6UHMhhjbXhgmHZe6eRWx7MWwhqFWCv7VAM5rL8YcB)
+
+### QOGE / SOL — score 6/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000034 · 24h +0.2% · volume $550 · liquidity $12K
+- **THIN_LIQUIDITY:** only $12,119 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [8HA1CgPPWGaxGK8M3AoHTsLqLeVSE9R4pDvAoh11UHMP](https://www.geckoterminal.com/solana/pools/8HA1CgPPWGaxGK8M3AoHTsLqLeVSE9R4pDvAoh11UHMP) · mint [5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs](https://www.geckoterminal.com/solana/tokens/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs) · Solscan [5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs](https://solscan.io/token/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs)
+
+### LMAO / SOL — score 4/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000002 · 24h +0.0% · volume $4 · liquidity $1K
+- **THIN_LIQUIDITY:** only $1,358 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [FPQNrRTMjnuG1M6VhR5muAm2khhQp6USqRQWmoK81pDt](https://www.geckoterminal.com/solana/pools/FPQNrRTMjnuG1M6VhR5muAm2khhQp6USqRQWmoK81pDt) · mint [Fs5dsP4agcAtU7dqCMWMDU5uXTvfc8wfkZjGbkw5pump](https://www.geckoterminal.com/solana/tokens/Fs5dsP4agcAtU7dqCMWMDU5uXTvfc8wfkZjGbkw5pump) · Solscan [Fs5dsP4agcAtU7dqCMWMDU5uXTvfc8wfkZjGbkw5pump](https://solscan.io/token/Fs5dsP4agcAtU7dqCMWMDU5uXTvfc8wfkZjGbkw5pump)
+
+### NEBULA / SOL — score 4/100 — THIN_LIQUIDITY, BRAND_NEW
 
 Price $0.000000 · 24h +0.0% · volume $0 · liquidity $0
 - **THIN_LIQUIDITY:** only $0 of liquidity — even a modest sell can move the price violently or fail to exit
-- **BRAND_NEW:** pool is only 14.1h old — no track record; new pools are where most rug pulls happen
-- Verify: pool [26oUdipkTapokgjzmnHxHLahPNXdaJtT23ifBUwNcKp2](https://www.geckoterminal.com/solana/pools/26oUdipkTapokgjzmnHxHLahPNXdaJtT23ifBUwNcKp2) · mint [AUAZQwFAaGmmeD749DLwjfyUtfUa6PGPsnN3pQ1jxHRy](https://www.geckoterminal.com/solana/tokens/AUAZQwFAaGmmeD749DLwjfyUtfUa6PGPsnN3pQ1jxHRy)
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [3fH6ccs7VCezxKx91p44ogE8w1MYLnr71gAXMLYeWR5T](https://www.geckoterminal.com/solana/pools/3fH6ccs7VCezxKx91p44ogE8w1MYLnr71gAXMLYeWR5T) · mint [D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS](https://www.geckoterminal.com/solana/tokens/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS) · Solscan [D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS](https://solscan.io/token/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS)
+
+### GROKTORA / SOL — score 4/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000007 · 24h +0.0% · volume $5K · liquidity $0
+- **THIN_LIQUIDITY:** only $0 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [5wjEmGtD7KnhBtrzRQTF2woVCfQM4vrr3ZL6AFyVHcTg](https://www.geckoterminal.com/solana/pools/5wjEmGtD7KnhBtrzRQTF2woVCfQM4vrr3ZL6AFyVHcTg) · mint [Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump](https://www.geckoterminal.com/solana/tokens/Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump) · Solscan [Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump](https://solscan.io/token/Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump)
+
+### QOGE / SOL — score 4/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000000 · 24h +0.0% · volume $0 · liquidity $0
+- **THIN_LIQUIDITY:** only $0 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [EfUppG3yf1PRcEnEjWkMUTCsyPhFz6a8shr8945hmrCC](https://www.geckoterminal.com/solana/pools/EfUppG3yf1PRcEnEjWkMUTCsyPhFz6a8shr8945hmrCC) · mint [5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs](https://www.geckoterminal.com/solana/tokens/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs) · Solscan [5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs](https://solscan.io/token/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs)
+
+### Montana / SOL — score 4/100 — THIN_LIQUIDITY, CRASH, BRAND_NEW
+
+Price $0.000001 · 24h -57.5% · volume $23 · liquidity $577
+- **THIN_LIQUIDITY:** only $577 of liquidity — even a modest sell can move the price violently or fail to exit
+- **CRASH:** down -58% in 24h — falling-knife territory; something may be broken, exploited, or abandoned
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [6e6YmFVJxg77jUsP5u9TyvmRcVQpsQKtHYeGJkCbPsSZ](https://www.geckoterminal.com/solana/pools/6e6YmFVJxg77jUsP5u9TyvmRcVQpsQKtHYeGJkCbPsSZ) · mint [DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump](https://www.geckoterminal.com/solana/tokens/DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump) · Solscan [DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump](https://solscan.io/token/DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump)
+
+### neb / NEBULA — score 4/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000001 · 24h +0.0% · volume $17 · liquidity $647
+- **THIN_LIQUIDITY:** only $647 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [AcRxmorJJZJxYMSmLAByZxF2bY2hdJeSnwDQoa43Dmd9](https://www.geckoterminal.com/solana/pools/AcRxmorJJZJxYMSmLAByZxF2bY2hdJeSnwDQoa43Dmd9) · mint [6bWb82b8j51obtKm9mSiS7iANCJB6AsznYaArED8pump](https://www.geckoterminal.com/solana/tokens/6bWb82b8j51obtKm9mSiS7iANCJB6AsznYaArED8pump) · Solscan [6bWb82b8j51obtKm9mSiS7iANCJB6AsznYaArED8pump](https://solscan.io/token/6bWb82b8j51obtKm9mSiS7iANCJB6AsznYaArED8pump)
+
+### SlingRun / RobRun — score 4/100 — THIN_LIQUIDITY, BRAND_NEW
+
+Price $0.000001 · 24h +0.1% · volume $2 · liquidity $753
+- **THIN_LIQUIDITY:** only $753 of liquidity — even a modest sell can move the price violently or fail to exit
+- **BRAND_NEW:** pool is only 0.0h old — no track record; new pools are where most rug pulls happen
+- Verify: pool [CqwmxZSUKCR7YHHc5CWR1jwz4qfa9tPpZFdDr1Z7qMyM](https://www.geckoterminal.com/solana/pools/CqwmxZSUKCR7YHHc5CWR1jwz4qfa9tPpZFdDr1Z7qMyM) · mint [CBSw6ULDM23yhv6nfZVBAb35LmND8DCNCGHqvxUCpump](https://www.geckoterminal.com/solana/tokens/CBSw6ULDM23yhv6nfZVBAb35LmND8DCNCGHqvxUCpump) · Solscan [CBSw6ULDM23yhv6nfZVBAb35LmND8DCNCGHqvxUCpump](https://solscan.io/token/CBSw6ULDM23yhv6nfZVBAb35LmND8DCNCGHqvxUCpump)
 
 ## Full watchlist
 
 | # | Token / Pool | Price | 24h | Volume 24h | Liquidity | Score | Flags | Links |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Portal (PORTAL) | $0.017899 | +36.0% | $57.7M | — | 58 | — | [CG](https://www.coingecko.com/en/coins/portal-2) |
-| 2 | CLAUDIA / SOL | $0.015404 | +18.2% | $1.4M | $578K | 57 | — | [pool](https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr) |
-| 3 | ApeCoin (APE) | $0.041932 | -5.8% | $38.7M | — | 51 | — | [CG](https://www.coingecko.com/en/coins/apecoin) |
-| 4 | Bubblemaps (BMT) | $0.013463 | +4.8% | $16.8M | — | 51 | — | [CG](https://www.coingecko.com/en/coins/bubblemaps) |
-| 5 | Vine (VINE) | $0.007410 | +9.9% | $13.1M | — | 51 | — | [CG](https://www.coingecko.com/en/coins/vine) |
-| 6 | LAURA / WBTC | $0.000269 | -17.6% | $506K | $48K | 49 | THIN_LIQUIDITY, HIGH_CHURN | [pool](https://www.geckoterminal.com/solana/pools/8XaK2NrSqHPvKPEAGb8emmzZn9iRQ2QPcxDcqT8picfW) |
-| 7 | ALM / SOL | $0.000113 | +5838.1% | $4 | $3 | 49 | THIN_LIQUIDITY, OVERHEATED, HOURLY_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/71Vg3TadL1bfZ2BUon5xANjDCSWsSP6G95vwkzhWdgMW) |
-| 8 | Solayer (LAYER) | $0.034027 | +1.8% | $11.0M | — | 49 | — | [CG](https://www.coingecko.com/en/coins/solayer) |
-| 9 | Coin98 (C98) | $0.007119 | -2.7% | $7.5M | — | 49 | — | [CG](https://www.coingecko.com/en/coins/coin98) |
-| 10 | Starknet (STRK) | $0.042396 | -21.7% | $190.7M | — | 48 | — | [CG](https://www.coingecko.com/en/coins/starknet) |
-| 11 | FUNNY / SOL | $0.000424 | +27.9% | $46K | $43K | 47 | THIN_LIQUIDITY | [pool](https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc) |
-| 12 | FIGHT (FIGHT) | $0.025930 | +3.6% | $35.7M | — | 47 | — | [CG](https://www.coingecko.com/en/coins/fight-2) |
-| 13 | iShares China Large-Cap ETF (Ondo Tokenized) (FXION) | $31.32 | -0.6% | $16.3M | — | 46 | — | [CG](https://www.coingecko.com/en/coins/ishares-china-large-cap-etf-ondo-tokenized) |
-| 14 | BITCAT / SOL | $0.000307 | +10.2% | $1.5M | $38K | 45 | THIN_LIQUIDITY, HIGH_CHURN, HOURLY_CHURN | [pool](https://www.geckoterminal.com/solana/pools/SwXRqtT7AwkwfVJSrHKcXXbeHY8GX9J89Ciqyb2aSp8) |
-| 15 | Act I The AI Prophecy (ACT) | $0.011689 | -0.0% | $8.8M | — | 45 | — | [CG](https://www.coingecko.com/en/coins/act-i-the-ai-prophecy) |
-| 16 | mihao / SOL | $0.002881 | -15.0% | $350K | $207K | 44 | — | [pool](https://www.geckoterminal.com/solana/pools/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz) |
-| 17 | HYMON / SOL | $0.000004 | +95.9% | $412 | $2K | 42 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/DzCXBxRrwFximCBvY7pKe1K6FHLkrs6BroRzPC1gasoz) |
-| 18 | F(x)=ex / SOL | $0.000002 | +71.0% | $1K | $2K | 42 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/9VuW32Uz6Cr8UVx2vjx5ENyBS7g1emkKcdJ87fdiepNL) |
-| 19 | Starpower (STAR) | $0.036380 | +14.1% | $7.6M | — | 42 | — | [CG](https://www.coingecko.com/en/coins/starpower) |
-| 20 | Pudgy Penguins (PENGU) | $0.003299 | -3.0% | $67.6M | — | 41 | — | [CG](https://www.coingecko.com/en/coins/pudgy-penguins) |
-| 21 | Comedian (BAN) | $0.052361 | +35.3% | $10.8M | — | 41 | — | [CG](https://www.coingecko.com/en/coins/comedian) |
-| 22 | Bonfida (FIDA) | $0.011517 | +7.4% | $6.9M | — | 41 | — | [CG](https://www.coingecko.com/en/coins/bonfida) |
-| 23 | QI / SOL | $0.000532 | -13.9% | $132K | $81K | 40 | THIN_LIQUIDITY | [pool](https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn) |
-| 24 | Official Trump (TRUMP) | $0.730468 | -4.1% | $61.1M | — | 40 | — | [CG](https://www.coingecko.com/en/coins/official-trump) |
-| 25 | CATE / SOL | $0.020955 | +11.3% | $545K | $1.3M | 39 | — | [pool](https://www.geckoterminal.com/solana/pools/HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3) |
-| 26 | Wormhole Bridged HYPE (HYPE) | $61.43 | +2.4% | $21.1M | — | 39 | — | [CG](https://www.coingecko.com/en/coins/wormhole-bridged-hype) |
-| 27 | dogwifhat (WIF) | $0.115770 | -6.4% | $27.4M | — | 37 | — | [CG](https://www.coingecko.com/en/coins/dogwifcoin) |
-| 28 | World Liberty Financial (WLFI) | $0.007510 | +3.0% | $24.7M | — | 37 | — | [CG](https://www.coingecko.com/en/coins/world-liberty-financial) |
-| 29 | WOO (WOO) | $0.009772 | +9.3% | $6.3M | — | 37 | — | [CG](https://www.coingecko.com/en/coins/woo-network) |
-| 30 | RUMORS / SOL | $0.000044 | +77.5% | $3.0M | $15K | 36 | THIN_LIQUIDITY, HIGH_CHURN, MOMENTUM_DIVERGENCE | [pool](https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb) |
-| 31 | Bless (BLESS) | $0.017769 | +6.8% | $8.6M | — | 36 | — | [CG](https://www.coingecko.com/en/coins/bless-2) |
-| 32 | OmniBridge Bridged Zcash (Solana) (ZEC) | $767.04 | +0.7% | $17.0M | — | 35 | — | [CG](https://www.coingecko.com/en/coins/omnibridge-bridged-zcash-solana) |
-| 33 | Grass (GRASS) | $0.277022 | -2.9% | $12.8M | — | 35 | — | [CG](https://www.coingecko.com/en/coins/grass) |
-| 34 | Raydium (RAY) | $1.17 | -4.3% | $12.2M | — | 35 | — | [CG](https://www.coingecko.com/en/coins/raydium) |
-| 35 | Pyth Network (PYTH) | $0.040920 | -3.7% | $10.8M | — | 35 | — | [CG](https://www.coingecko.com/en/coins/pyth-network) |
-| 36 | Rootstock Infrastructure Framework (RIF) | $0.036471 | +8.8% | $7.6M | — | 35 | — | [CG](https://www.coingecko.com/en/coins/rif-token) |
-| 37 | Peanut the Squirrel (PNUT) | $0.023755 | -3.1% | $7.3M | — | 35 | — | [CG](https://www.coingecko.com/en/coins/peanut-the-squirrel) |
-| 38 | Bonk (BONK) | $0.000002 | -2.0% | $16.3M | — | 34 | — | [CG](https://www.coingecko.com/en/coins/bonk) |
-| 39 | Virtuals Protocol (VIRTUAL) | $0.261111 | -3.0% | $11.4M | — | 34 | — | [CG](https://www.coingecko.com/en/coins/virtual-protocol) |
-| 40 | Wormhole (W) | $0.007222 | -1.5% | $9.7M | — | 34 | — | [CG](https://www.coingecko.com/en/coins/wormhole) |
-| 41 | BOOK OF MEME (BOME) | $0.000414 | -5.8% | $7.6M | — | 34 | — | [CG](https://www.coingecko.com/en/coins/book-of-meme) |
-| 42 | Chiliz (CHZ) | $0.007054 | -3.5% | $10.0M | — | 33 | — | [CG](https://www.coingecko.com/en/coins/chiliz) |
-| 43 | Jito (JTO) | $0.151721 | -4.9% | $9.5M | — | 33 | — | [CG](https://www.coingecko.com/en/coins/jito-governance-token) |
-| 44 | GALA (GALA) | $0.001154 | -5.7% | $9.4M | — | 33 | — | [CG](https://www.coingecko.com/en/coins/gala) |
-| 45 | Fartcoin (FARTCOIN) | $0.056681 | -5.0% | $8.6M | — | 33 | — | [CG](https://www.coingecko.com/en/coins/fartcoin) |
-| 46 | Zebec Network (ZBCN) | $0.001336 | -2.0% | $7.4M | — | 33 | — | [CG](https://www.coingecko.com/en/coins/zebec-network) |
-| 47 | Meteora (MET) | $0.164483 | +1.5% | $5.8M | — | 33 | — | [CG](https://www.coingecko.com/en/coins/meteora) |
-| 48 | Useless Coin (USELESS) | $0.084568 | -0.2% | $8.1M | — | 32 | — | [CG](https://www.coingecko.com/en/coins/useless-3) |
-| 49 | Basic Attention (BAT) | $0.056913 | -4.4% | $7.9M | — | 32 | — | [CG](https://www.coingecko.com/en/coins/basic-attention-token) |
-| 50 | Invesco QQQ ETF (Ondo Tokenized ETF) (QQQON) | $644.26 | -0.8% | $6.6M | — | 32 | — | [CG](https://www.coingecko.com/en/coins/invesco-qqq-etf-ondo-tokenized-etf) |
-| 51 | Orca (ORCA) | $1.04 | -3.1% | $6.3M | — | 32 | — | [CG](https://www.coingecko.com/en/coins/orca) |
-| 52 | LIANG / SOL | $0.000238 | -41.3% | $865K | $37K | 31 | THIN_LIQUIDITY, HIGH_CHURN | [pool](https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi) |
-| 53 | Poppy / SOL | $0.000070 | -72.7% | $476K | $20K | 31 | THIN_LIQUIDITY, CRASH, HIGH_CHURN | [pool](https://www.geckoterminal.com/solana/pools/GR2Fb1RPzX6xqwFEx1TF3hNAuckDhxvG21Vqf2yNz5JL) |
-| 54 | sol / SOL | $0.000000 | -58.1% | $485 | $302 | 30 | THIN_LIQUIDITY, CRASH, HOURLY_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/ELrLjS6e6qWCVuj9FXg2j3z7yoX41hbLYnXZLrYDahxg) |
-| 55 | Atlantis Coin (ATC) | $3,903.05 | +0.6% | $7.9M | — | 30 | — | [CG](https://www.coingecko.com/en/coins/atlantis-coin-2) |
-| 56 | baton / PUMP | $0.003466 | +0.0% | $39K | $274K | 26 | — | [pool](https://www.geckoterminal.com/solana/pools/Cb7ZRgPLhji3Th7htXyKEqbXvNjPpeTvckXuWakBUhXu) |
-| 57 | GOONLESS / RDDT | $0.000003 | +7.4% | $719 | $3K | 18 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/9m2zdr3h7fHh5wjN4t7kZZpfExo69So2z9Ka9h3dS3su) |
-| 58 | GETPAID / SOL | $0.000000 | -83.0% | $343 | $596 | 17 | THIN_LIQUIDITY, CRASH, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/CKhjBoobrjLgL3g4hhZayQKoSZrQ2ubSRwgzU2EDjktt) |
-| 59 | OTTER / SOL | $0.000000 | -42.9% | $175 | $342 | 16 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/3e6oDy78arupBmJGGwH1iPFyj3P6ALjZfZEeLrbc5nvh) |
-| 60 | PQC / SOL | $0.000003 | +1.1% | $701 | $2K | 15 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/9sGppSE9jEjKbTiLVTdRSbt1NUcEqGtGrbEPvburhH4k) |
-| 61 | FLYM / SOL | $0.000000 | -61.2% | $140 | $377 | 15 | THIN_LIQUIDITY, CRASH, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/AWMP9qPaLxmUBc94yW9Qk1u3bLsWZXsExbbK8meDcVWN) |
-| 62 | LOWRISE / wXMR | $0.000003 | -1.8% | $136 | $2K | 11 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/7568fey7SstJZaCTMaSrG7D3zo7KQkGCedznKrXy5NVZ) |
-| 63 | WEIRDCAT / SOL | $0.000000 | -48.1% | $34 | $710 | 11 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/ALJ2FJP1iJ23Qz82F8PW1P4mwguqftrCN55seaEoamF9) |
-| 64 | ALM / SOL | $0.000000 | +0.0% | $0 | $0 | 10 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/26oUdipkTapokgjzmnHxHLahPNXdaJtT23ifBUwNcKp2) |
+| 1 | Punch / SOL | $0.000339 | +91.7% | $411K | $121K | 72 | — | [pool](https://www.geckoterminal.com/solana/pools/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq) · [Solscan](https://solscan.io/token/NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump) |
+| 2 | TripleT / SOL | $0.002488 | +52.2% | $657K | $289K | 57 | — | [pool](https://www.geckoterminal.com/solana/pools/3KFCgJ5R3zshW8hTDbzjSrrKSRYmKvsMfhc4Vo4iddxD) · [Solscan](https://solscan.io/token/J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump) |
+| 3 | STONK / SOL | $0.065271 | +17.9% | $1.6M | $1.0M | 53 | — | [pool](https://www.geckoterminal.com/solana/pools/AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg) · [Solscan](https://solscan.io/token/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx) |
+| 4 | CLAUDIA / SOL | $0.013592 | -4.9% | $1.2M | $548K | 52 | — | [pool](https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr) · [Solscan](https://solscan.io/token/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM) |
+| 5 | REVBTC / SOL | $0.002381 | +752.4% | $1.7M | $107K | 49 | OVERHEATED, HIGH_CHURN, HOURLY_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/6Vu44AUTKggQQWPd7iRigip827qvTXkwo7Lx7Jz6byDP) · [Solscan](https://solscan.io/token/F46b9KbV7XJLYgcPkxXbcrYVVqgm8J9cgUqF9Mbppump) |
+| 6 | QCATE / SOL | $0.000005 | +64.7% | $6K | $3K | 49 | THIN_LIQUIDITY, HOURLY_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/7b3cmdwKd8b2ef6i8AZMKcrP63ngUnDW8Hk1jAUXpKag) · [Solscan](https://solscan.io/token/57qv3oPLRXSspA2QTfZtnDWfBkZPBgVHtGfRKafUpump) |
+| 7 | mihao / SOL | $0.002434 | -18.9% | $389K | $190K | 48 | — | [pool](https://www.geckoterminal.com/solana/pools/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz) · [Solscan](https://solscan.io/token/4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump) |
+| 8 | TWO / SOL | $0.000715 | +2549.5% | $3.1M | $71K | 46 | THIN_LIQUIDITY, OVERHEATED, HIGH_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo) · [Solscan](https://solscan.io/token/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump) |
+| 9 | Pois / SOL | $0.001266 | -21.2% | $372K | $104K | 45 | — | [pool](https://www.geckoterminal.com/solana/pools/3qCiZdvg6GeU9jr3f57het9FDVuKej4zv5ZeJhmDmpXL) · [Solscan](https://solscan.io/token/CM65K38bqGePYkNQBjGRRDYMhyxgh9xTQg2HPQTFpump) |
+| 10 | NEBULA / SOL | $0.000051 | +2781.7% | $0 | $0 | 41 | THIN_LIQUIDITY, OVERHEATED, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/C1z8L3VMtvaQf7Ypqvzt4xzGjNmVE5dJLQxS4JiHo2hg) · [Solscan](https://solscan.io/token/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS) |
+| 11 | LDR / SOL | $0.000112 | +390.8% | $983K | $23K | 40 | THIN_LIQUIDITY, HIGH_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/BwmG7qfCbcLVMnJ2b2uNeUbYKkmbY4gXazSN4qRwL7LJ) · [Solscan](https://solscan.io/token/63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump) |
+| 12 | FUNNY / SOL | $0.000398 | +10.2% | $46K | $41K | 40 | THIN_LIQUIDITY | [pool](https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc) · [Solscan](https://solscan.io/token/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump) |
+| 13 | LIANG / SOL | $0.000144 | -44.3% | $373K | $29K | 39 | THIN_LIQUIDITY, HIGH_CHURN | [pool](https://www.geckoterminal.com/solana/pools/J7SLUMCEDcFBZiXsJs2LzxNMhsW7Na4ywKEVLqyVhqvi) · [Solscan](https://solscan.io/token/h649hRTwuLGWh68BzEq8EZqburVdLoiX8ckRcV3pump) |
+| 14 | VINE / SOL | $0.006872 | +4.4% | $856K | $1.2M | 39 | — | [pool](https://www.geckoterminal.com/solana/pools/58fzJMbX5PatnfJPqWWsqkVFPRKptkbb5r2vCw4Qq3z9) · [Solscan](https://solscan.io/token/6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump) |
+| 15 | SI / NVDAx | $0.016669 | +5.8% | $354K | $492K | 37 | — | [pool](https://www.geckoterminal.com/solana/pools/B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD) · [Solscan](https://solscan.io/token/DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP) |
+| 16 | USELESS / SOL | $0.083266 | +5.2% | $700K | $2.3M | 37 | — | [pool](https://www.geckoterminal.com/solana/pools/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp) · [Solscan](https://solscan.io/token/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk) |
+| 17 | Fartcoin / SOL | $0.058273 | +1.6% | $398K | $3.7M | 35 | — | [pool](https://www.geckoterminal.com/solana/pools/Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw) · [Solscan](https://solscan.io/token/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump) |
+| 18 | CATE / SOL | $0.020412 | -0.5% | $401K | $1.3M | 34 | — | [pool](https://www.geckoterminal.com/solana/pools/HMzvsEEmtzHhvZNw9uwbaG85HCTmFnkbhzUx16cy7ca3) · [Solscan](https://solscan.io/token/Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump) |
+| 19 | ANSEM / SOL | $0.020664 | +3.2% | $373K | $752K | 34 | — | [pool](https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC) · [Solscan](https://solscan.io/token/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump) |
+| 20 | RUMORS / SOL | $0.000020 | -87.9% | $723K | $11K | 28 | THIN_LIQUIDITY, CRASH, HIGH_CHURN | [pool](https://www.geckoterminal.com/solana/pools/FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb) · [Solscan](https://solscan.io/token/CV8u678L71xAv21rGRjnaxvXkHsXvsb99w8z1NCNpump) |
+| 21 | GROKTORA / SOL | $0.032390 | +0.0% | $182K | $188K | 27 | BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/89YccVhm1K6CEQec192EdCecEWPm9rm3JeYzgrk7JJiB) · [Solscan](https://solscan.io/token/Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump) |
+| 22 | wind / SOL | $0.000000 | -72.7% | $520 | $403 | 20 | THIN_LIQUIDITY, CRASH, HOURLY_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/HUWrWiVFTbtzuJxhxAHGiXGgrcHgrGa52mTB2zkAVv2n) · [Solscan](https://solscan.io/token/FKv9FsTBUBPoazdx65VJS2UmyEP3zQjt9eG8F8JLpump) |
+| 23 | JOSE / SOL | $0.000033 | +25.1% | $764K | $13K | 19 | THIN_LIQUIDITY, HIGH_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH) · [Solscan](https://solscan.io/token/nHNRQxyPyqb5DJrKgV9e3rkgqUgZ2wW1iqm3tkMaFDJ) |
+| 24 | Lone / SOL | $0.000002 | +25.0% | $9 | $2K | 19 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/Dt3L42c1ySt3dhnzWRgREqGakEY4JYVQGCc61ZG2qfVk) · [Solscan](https://solscan.io/token/DB1Ur9rTtU5rhKrM1Tug9QpyTYDMFJPVu5WDecDvpump) |
+| 25 | CAT / SOL | $0.000005 | -83.0% | $883K | $4K | 18 | THIN_LIQUIDITY, CRASH, HIGH_CHURN, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/7ZGiDSzYnz6i4M2XitEjcVztJyo7YFio5PeC85aL8XxM) · [Solscan](https://solscan.io/token/9NAv8tZNvRPaPCREh6ajAoXEMK9cXrgjFkVob82hZcat) |
+| 26 | SATOSHI / SOL | $0.000002 | +15.5% | $161 | $2K | 16 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/BiybsqyYd1jds8hXQWQ2C6rnNoGTRSTmws5mVH2F3wpZ) · [Solscan](https://solscan.io/token/2ss1HJqbozByUy9mUxSbhkvdsv7JwwncfQcBSRVGpump) |
+| 27 | 币 / SOL | $0.000002 | -20.3% | $1K | $2K | 15 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/EBxSYap5MpqsQJbrbF1E9uyyqDy8c5sojDKXKTBFreX4) · [Solscan](https://solscan.io/token/DvotNGDTi4GraxXvY2m21NsE2JZat5nPhH6mzmXtpump) |
+| 28 | ALM / SOL | $0.000015 | +10.4% | $690 | $27K | 15 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/7cfUWM82z8jTaMmjv3gK7z5Mnn99i6MXdMRmaPdue12w) · [Solscan](https://solscan.io/token/56s8MVgg2bwZZHa1tFDZw337etePqzUserzHxdUYi9u8) |
+| 29 | TB1ZWC7PPEC2A / WBTC | $0.000005 | -0.2% | $2K | $4K | 12 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/4CA3A94vvcuaFzcUgkhLPz7C9tSa1KdipsUraxfWYf6p) · [Solscan](https://solscan.io/token/FYP3SHe3EKk8nMXrEVhQGAngT1D8YDScvZoKEMYapump) |
+| 30 | QOGE / SOL | $0.000033 | +0.0% | $0 | $0 | 11 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/DS3X5uPfAbJpiz54YjnYn9EEknuT4zx5CvRZuu2beSYm) · [Solscan](https://solscan.io/token/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs) |
+| 31 | NEBULA / SOL | $0.000044 | +7.2% | $550 | $8K | 10 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/8bvYncgAbdPnHn5R8z42LpULDqQ23R3ZYJweTxCdg6sb) · [Solscan](https://solscan.io/token/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS) |
+| 32 | quant / WBTC | $0.000003 | +0.4% | $1K | $3K | 9 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/CBk5A4qQJMCEZ7p76saGVAGpHmSkAdxzZ2DkiV5s1M9m) · [Solscan](https://solscan.io/token/H6s6UHMhhjbXhgmHZe6eRWx7MWwhqFWCv7VAM5rL8YcB) |
+| 33 | QOGE / SOL | $0.000034 | +0.2% | $550 | $12K | 6 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/8HA1CgPPWGaxGK8M3AoHTsLqLeVSE9R4pDvAoh11UHMP) · [Solscan](https://solscan.io/token/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs) |
+| 34 | LMAO / SOL | $0.000002 | +0.0% | $4 | $1K | 4 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/FPQNrRTMjnuG1M6VhR5muAm2khhQp6USqRQWmoK81pDt) · [Solscan](https://solscan.io/token/Fs5dsP4agcAtU7dqCMWMDU5uXTvfc8wfkZjGbkw5pump) |
+| 35 | NEBULA / SOL | $0.000000 | +0.0% | $0 | $0 | 4 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/3fH6ccs7VCezxKx91p44ogE8w1MYLnr71gAXMLYeWR5T) · [Solscan](https://solscan.io/token/D6Ra8i7kckHyPh94gt3VKckoNTgKNBtUuWwTnKxBtRNS) |
+| 36 | GROKTORA / SOL | $0.000007 | +0.0% | $5K | $0 | 4 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/5wjEmGtD7KnhBtrzRQTF2woVCfQM4vrr3ZL6AFyVHcTg) · [Solscan](https://solscan.io/token/Hx4ecnhGsxuA5AuUfprWG3rVCg8SRxD5oM5vLwLQpump) |
+| 37 | QOGE / SOL | $0.000000 | +0.0% | $0 | $0 | 4 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/EfUppG3yf1PRcEnEjWkMUTCsyPhFz6a8shr8945hmrCC) · [Solscan](https://solscan.io/token/5aKRZZeZNrzxKnxseBDWiX4VgFgzmGoVqAx3FDNdTnjs) |
+| 38 | Montana / SOL | $0.000001 | -57.5% | $23 | $577 | 4 | THIN_LIQUIDITY, CRASH, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/6e6YmFVJxg77jUsP5u9TyvmRcVQpsQKtHYeGJkCbPsSZ) · [Solscan](https://solscan.io/token/DivwJTc1eT3FPe1SBNRF1kdt2SXNDS7uVRzZWMXppump) |
+| 39 | neb / NEBULA | $0.000001 | +0.0% | $17 | $647 | 4 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/AcRxmorJJZJxYMSmLAByZxF2bY2hdJeSnwDQoa43Dmd9) · [Solscan](https://solscan.io/token/6bWb82b8j51obtKm9mSiS7iANCJB6AsznYaArED8pump) |
+| 40 | SlingRun / RobRun | $0.000001 | +0.1% | $2 | $753 | 4 | THIN_LIQUIDITY, BRAND_NEW | [pool](https://www.geckoterminal.com/solana/pools/CqwmxZSUKCR7YHHc5CWR1jwz4qfa9tPpZFdDr1Z7qMyM) · [Solscan](https://solscan.io/token/CBSw6ULDM23yhv6nfZVBAb35LmND8DCNCGHqvxUCpump) |
 
 ---
 _Data: [CoinGecko](https://www.coingecko.com) API · pool data via [GeckoTerminal](https://www.geckoterminal.com) · on-chain checks via the public Solana JSON-RPC. **Scores and flags are TailScout's own model output — they are not CoinGecko fields or ratings.** TailScout is a research aid built for the Long Tail hackathon; nothing here is financial advice. Long-tail tokens can go to zero; verify contracts and liquidity yourself before any decision._
-
-Scanned 64 candidates · 45 unflagged · 19 flagged · 16 chain-checked · 0 degraded source(s)
-Top unflagged: Portal (PORTAL) — score 58/100

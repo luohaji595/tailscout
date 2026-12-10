@@ -1,0 +1,1 @@
+# TailScout uses Python 3.10+ standard library only — zero third-party runtime dependencies.

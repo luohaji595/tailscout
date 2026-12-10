@@ -5,9 +5,16 @@
 state.json
 ALERTS.md
 
-# Python
+# Python / packaging
 __pycache__/
 *.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+dist/
+build/
 
 # Generated briefs are kept except the committed sample
 briefs/brief-*.md

@@ -35,11 +35,13 @@ def snapshot_path(rt: Path, when: datetime) -> Path:
     return rt / f"snapshots-{when.strftime('%Y%m%d')}.jsonl"
 
 
-def candidate_record(c, scan_id: str, ts: datetime, sol_price: float | None) -> dict:
+def candidate_record(c, scan_id: str, ts: datetime, sol_price: float | None,
+                     is_demo: bool = False) -> dict:
     """One frozen, JSON-serializable snapshot line for candidate `c`."""
     return {
         "ts": ts.isoformat(),
         "scan_id": scan_id,
+        "demo": bool(is_demo),
         "key": c.key,
         "name": c.name,
         "source": c.source,
@@ -63,22 +65,26 @@ def candidate_record(c, scan_id: str, ts: datetime, sol_price: float | None) -> 
         "buys_h24": c.buys_h24,
         "sells_h24": c.sells_h24,
         "tx_h24": c.tx_h24,
-        # v3: on-chain verification frozen with the call, so the report
-        # card can grade chain flags exactly like market flags. Only
-        # JSON-safe summary fields are stored.
+        # v3/v5: on-chain & DeFi verification frozen with the call, so the
+        # report card and dashboard can grade chain/exit flags alongside
+        # market flags. Only JSON-safe summary fields are stored.
         "checks": {
             k: c.checks.get(k) for k in (
                 "mint_authority_active", "freeze_authority_active",
                 "top10_share", "cg_top10_share", "gt_score",
                 "token2022", "extensions", "flag_codes",
                 "authority_source", "is_honeypot", "dev_holding_pct",
-                "holders_count")
+                "holders_count", "slot", "valid_mint",
+                "exit_checked", "exit_routable", "exit_price_impact_pct",
+                "roundtrip_retention_pct", "lp_locked_pct",
+                "rugcheck_score", "rugcheck_risks")
         } if c.checks else None,
     }
 
 
 def append_snapshot(rt: Path, ranked: list, sol: dict | None,
-                    now: datetime | None = None) -> Path:
+                    now: datetime | None = None,
+                    is_demo: bool = False) -> Path:
     """Append one scan's candidates to today's JSONL file. Returns the path."""
     now = now or datetime.now(timezone.utc)
     rt.mkdir(parents=True, exist_ok=True)
@@ -87,8 +93,10 @@ def append_snapshot(rt: Path, ranked: list, sol: dict | None,
     sol_price = (sol or {}).get("usd")
     with path.open("a", encoding="utf-8") as fh:
         for c in ranked:
-            fh.write(json.dumps(candidate_record(c, scan_id, now, sol_price),
-                                ensure_ascii=False) + "\n")
+            fh.write(json.dumps(
+                candidate_record(c, scan_id, now, sol_price, is_demo=is_demo),
+                ensure_ascii=False,
+            ) + "\n")
     return path
 
 

@@ -1,29 +1,12 @@
-"""Solana on-chain verification via the public JSON-RPC (stdlib only).
+"""Solana on-chain verification via public/custom JSON-RPC (stdlib only).
 
-What market data cannot tell you, the mint account can:
-  - Is the mint authority still active? (creator can print new supply)
-  - Is the freeze authority still active? (creator can freeze wallets)
-  - How concentrated are the largest holders? (top-10 share of supply)
-  - Is it a Token-2022 mint, and does it carry dangerous extensions
-    (permanent delegate, non-transferable, ...)?
-
-SPL Token mint account layout (82-byte base, little-endian):
-  bytes  0.. 4  mint_authority COption tag (0 = none, 1 = some)
-  bytes  4..36  mint_authority pubkey (when tag = 1)
-  bytes 36..44  supply (u64, raw units)
-  byte  44      decimals
-  byte  45      is_initialized
-  bytes 46..50  freeze_authority COption tag
-  bytes 50..82  freeze_authority pubkey (when tag = 1)
-Token-2022 mints extend the account past the 82-byte base: bytes
-82..165 are zero padding, byte 165 is the AccountType (1 = Mint),
-and TLV extension entries start at byte 166 (u16 type, u16 length,
-then the value). Parsing TLV from any earlier offset reads padding
-as extensions — v3 did exactly that (offset 83) and detected nothing.
-
-Every failure mode (RPC down, account missing, malformed data) returns
-checks with None fields plus an error note — "unavailable" is a
-first-class result and is NEVER silently read as "safe".
+Verifies SPL Token and Token-2022 mint accounts byte-by-byte:
+  - Confirms account owner is TOKEN_PROGRAM or TOKEN2022_PROGRAM
+  - Confirms initialized flag (byte 45 == 1) and valid COption tags (0 or 1)
+  - Extracts mint/freeze authority status, raw supply, decimals
+  - Decodes Token-2022 TLV extensions starting at byte 166 (AccountType byte 165)
+  - Queries getTokenLargestAccounts for top-10 holder concentration
+  - Queries getSlot & getLatestBlockhash for cryptographic timestamping & Blinks
 """
 
 from __future__ import annotations
@@ -32,31 +15,30 @@ import base64
 import http.client
 import json
 import os
+import ssl
 import struct
+import threading
 import time
 import urllib.error
 import urllib.request
 
-# Public endpoint by default; point SOLANA_RPC_URL at any mainnet RPC
-# (private endpoints are faster and not rate-limited as hard). Read
-# LAZILY, inside each call — v3 froze it at import time, before
-# load_dotenv() ran, so a .env-configured endpoint never took effect.
+from .envload import load_dotenv
+
 DEFAULT_RPC_URL = "https://api.mainnet-beta.solana.com"
 
 
 def rpc_url() -> str:
+    load_dotenv()
     return os.environ.get("SOLANA_RPC_URL") or DEFAULT_RPC_URL
+
+
 TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 TOKEN2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-RPC_TIMEOUT = 12
-_RPC_GAP = 0.15  # seconds between RPC calls; the public endpoint is shared
+VALID_MINT_OWNERS = {TOKEN_PROGRAM, TOKEN2022_PROGRAM}
 
-# Token-2022 extension type ids — the official SPL ExtensionType enum
-# (spl-token-2022 ExtensionType). v3's table was shifted by several
-# positions (it called 7 NonTransferable and 10 PermanentDelegate;
-# the real ids are 9 and 12), so even a correctly-located extension
-# would have been misnamed. Unknown ids are reported as their number,
-# never dropped.
+RPC_TIMEOUT = 6
+_RPC_GAP = 0.08
+
 EXTENSION_NAMES = {
     0: "Uninitialized", 1: "TransferFeeConfig", 2: "TransferFeeAmount",
     3: "MintCloseAuthority", 4: "ConfidentialTransferMint",
@@ -72,92 +54,128 @@ EXTENSION_NAMES = {
     27: "PausableAccount",
 }
 
-# Token-2022 mint account geometry: 82-byte base, padding up to the
-# AccountType byte at offset 165 (1 = Mint), TLV entries from 166.
 ACCOUNT_TYPE_OFFSET = 165
 TLV_START_OFFSET = 166
 ACCOUNT_TYPE_MINT = 1
 
 _last_call = 0.0
+_rpc_lock = threading.Lock()
 
 
 class SolanaRPCError(Exception):
     pass
 
 
-def _rpc(method: str, params: list, timeout: int = RPC_TIMEOUT):
+def _throttle_rpc() -> None:
     global _last_call
-    elapsed = time.monotonic() - _last_call
-    if elapsed < _RPC_GAP:
-        time.sleep(_RPC_GAP - elapsed)
-    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method,
-                       "params": params}).encode()
-    req = urllib.request.Request(
-        rpc_url(), data=body,
-        headers={"content-type": "application/json",
-                 "user-agent": "tailscout/0.3 (hackathon research agent)"},
-    )
+    with _rpc_lock:
+        elapsed = time.monotonic() - _last_call
+        if elapsed < _RPC_GAP:
+            time.sleep(_RPC_GAP - elapsed)
+        _last_call = time.monotonic()
+
+
+def _rpc(method: str, params: list, timeout: int = RPC_TIMEOUT, retries: int = 2):
+    global _last_call
+    last_err: Exception | None = None
+    for attempt in range(max(1, retries)):
+        _throttle_rpc()
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method,
+                           "params": params}).encode()
+        req = urllib.request.Request(
+            rpc_url(), data=body,
+            headers={"content-type": "application/json",
+                     "user-agent": "tailscout/0.5 (hackathon research agent)"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                payload = json.load(resp)
+            if isinstance(payload, dict) and payload.get("error"):
+                raise SolanaRPCError(f"{method} RPC error: {payload['error']}")
+            return (payload or {}).get("result")
+        except urllib.error.HTTPError as e:
+            last_err = e
+            # Retry once on 429 rate-limit (skip sleep when RPC timeout <= 6);
+            # let 5xx propagate to breaker promptly
+            if e.code == 429 and attempt + 1 < retries:
+                if timeout > 6:
+                    time.sleep(0.5)
+                continue
+            raise SolanaRPCError(f"{method} failed: {e}") from e
+        except (urllib.error.URLError, TimeoutError, ConnectionError,
+                json.JSONDecodeError, http.client.HTTPException,
+                ssl.SSLError, UnicodeDecodeError) as e:
+            raise SolanaRPCError(f"{method} failed: {e}") from e
+        finally:
+            with _rpc_lock:
+                _last_call = time.monotonic()
+    raise SolanaRPCError(f"{method} failed: {last_err}")
+
+
+def get_slot() -> int | None:
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            _last_call = time.monotonic()
-            payload = json.load(resp)
-    except (urllib.error.URLError, TimeoutError, ConnectionError,
-            json.JSONDecodeError, http.client.HTTPException) as e:
-        raise SolanaRPCError(f"{method} failed: {e}") from e
-    if isinstance(payload, dict) and payload.get("error"):
-        raise SolanaRPCError(f"{method} RPC error: {payload['error']}")
-    return (payload or {}).get("result")
+        res = _rpc("getSlot", [])
+        return int(res) if res is not None else None
+    except (SolanaRPCError, TypeError, ValueError):
+        return None
+
+
+def get_latest_blockhash() -> str | None:
+    try:
+        res = _rpc("getLatestBlockhash", [{"commitment": "finalized"}])
+        return ((res or {}).get("value") or {}).get("blockhash")
+    except SolanaRPCError:
+        return None
 
 
 def parse_mint_account(data: bytes, owner: str) -> dict:
-    """Parse raw mint account bytes into check fields. Pure function —
-    unit-tested against hand-built fixtures."""
+    """Parse raw SPL / Token-2022 mint account bytes.
+
+    Rejects accounts not owned by TOKEN_PROGRAM / TOKEN2022_PROGRAM,
+    uninitialized mints (byte 45 != 1), or invalid COption tags so a
+    random non-mint account can never falsely report "renounced".
+    """
     out = {
         "program": owner,
         "token2022": owner == TOKEN2022_PROGRAM,
+        "valid_mint": False,
         "mint_authority_active": None,
         "freeze_authority_active": None,
         "supply_raw": None,
         "decimals": None,
         "extensions": [],
     }
-    if len(data) < 82:
+    if owner not in VALID_MINT_OWNERS or len(data) < 82:
         return out
     mint_tag = struct.unpack_from("<I", data, 0)[0]
+    is_initialized = data[45]
+    freeze_tag = struct.unpack_from("<I", data, 46)[0]
+    if is_initialized != 1 or mint_tag not in (0, 1) or freeze_tag not in (0, 1):
+        return out
+
+    out["valid_mint"] = True
     out["mint_authority_active"] = mint_tag == 1
     out["supply_raw"] = struct.unpack_from("<Q", data, 36)[0]
     out["decimals"] = data[44]
-    freeze_tag = struct.unpack_from("<I", data, 46)[0]
     out["freeze_authority_active"] = freeze_tag == 1
     if out["token2022"] and len(data) > ACCOUNT_TYPE_OFFSET \
             and data[ACCOUNT_TYPE_OFFSET] == ACCOUNT_TYPE_MINT:
-        # TLV entries start at byte 166, after the padding region and
-        # the AccountType byte. A (0, 0) header is the Uninitialized /
-        # padding terminator; a length running past the buffer is
-        # malformed — stop rather than guess in both cases.
         offset = TLV_START_OFFSET
         seen = []
         while offset + 4 <= len(data):
             ext_type, ext_len = struct.unpack_from("<HH", data, offset)
             if ext_type == 0 and ext_len == 0:
-                break  # padding / end of extensions
+                break
             if ext_len > len(data) - (offset + 4):
-                break  # malformed; stop rather than guess
+                break
             seen.append(EXTENSION_NAMES.get(ext_type, f"Extension#{ext_type}"))
             offset += 4 + ext_len
         out["extensions"] = seen
     return out
 
 
-def get_mint_checks(mint_address: str) -> dict:
-    """Full on-chain check for one mint: authorities, supply, holder
-    concentration, Token-2022 extensions. Never raises.
-
-    Failure taxonomy (v4): transport-level failures (timeout,
-    connection, RPC transport error) set checks["transport_error"] —
-    only those feed the circuit breaker in checks.run_checks. A mint
-    account that does not exist (value: null) is a successful round
-    trip with a negative answer and is NOT a transport error."""
+def get_mint_checks(mint_address: str, include_slot: bool = False) -> dict:
+    """Full on-chain check for one mint. Never raises."""
     checks: dict = {"errors": []}
     try:
         result = _rpc("getAccountInfo", [mint_address, {"encoding": "base64"}])
@@ -165,6 +183,12 @@ def get_mint_checks(mint_address: str) -> dict:
         checks["errors"].append(str(e))
         checks["transport_error"] = True
         return checks
+    ctx_slot = ((result or {}).get("context") or {}).get("slot")
+    if ctx_slot is not None:
+        checks["slot"] = int(ctx_slot)
+    elif include_slot:
+        checks["slot"] = get_slot()
+
     value = (result or {}).get("value")
     if not value:
         checks["errors"].append("mint account not found on-chain")
@@ -174,12 +198,22 @@ def get_mint_checks(mint_address: str) -> dict:
     except (ValueError, IndexError, TypeError) as e:
         checks["errors"].append(f"undecodable account data: {e}")
         return checks
-    parsed = parse_mint_account(raw, value.get("owner") or "")
+    owner = value.get("owner") or ""
+    parsed = parse_mint_account(raw, owner)
     checks.update(parsed)
+    if not parsed.get("valid_mint"):
+        checks["errors"].append(f"invalid or uninitialized mint account (owner={owner})")
+        return checks
+
     supply = parsed.get("supply_raw")
     if supply:
         try:
-            largest = _rpc("getTokenLargestAccounts", [mint_address])
+            largest = _rpc(
+                "getTokenLargestAccounts",
+                [mint_address],
+                timeout=min(RPC_TIMEOUT, 3),
+                retries=1 if RPC_TIMEOUT <= 6 else 2,
+            )
             accounts = (largest or {}).get("value") or []
             top10_raw = 0
             for acc in accounts[:10]:
@@ -190,6 +224,8 @@ def get_mint_checks(mint_address: str) -> dict:
             checks["top_holders_seen"] = len(accounts)
             checks["top10_share"] = round(top10_raw / supply, 4)
         except SolanaRPCError as e:
+            # getAccountInfo already succeeded above, so RPC is reachable;
+            # a rate-limit/error on getTokenLargestAccounts must not trip the
+            # whole-scan RPC circuit breaker or discard verified mint checks.
             checks["errors"].append(str(e))
-            checks["transport_error"] = True
     return checks

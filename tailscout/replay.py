@@ -33,12 +33,13 @@ they are NOT live track record.
 from __future__ import annotations
 
 import json
+import math
 import statistics
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .archive import load_snapshots
-from .model import Candidate
+from .model import Candidate, _parse_ts
 from .scoring import HIGH_SCORE, score_candidate
 
 REPLAY_INSTANTS_H = (72, 96, 120)  # cross-sections: now - 72h / 96h / 120h
@@ -61,10 +62,14 @@ def normalize_candles(raw: list) -> list[tuple]:
     out = []
     for row in raw or []:
         try:
-            ts, close, vol = int(row[0]), float(row[4]), float(row[5])
-        except (TypeError, ValueError, IndexError):
+            if isinstance(row[0], bool) or isinstance(row[4], bool) or isinstance(row[5], bool):
+                continue
+            ts_f, close, vol = float(row[0]), float(row[4]), float(row[5])
+        except (TypeError, ValueError, OverflowError, IndexError):
             continue
-        out.append((ts, close, vol))
+        if not (math.isfinite(ts_f) and math.isfinite(close) and math.isfinite(vol)):
+            continue
+        out.append((int(ts_f), close, vol))
     return sorted(out)
 
 
@@ -141,15 +146,23 @@ def select_pools(rt: Path) -> list[dict]:
         addr = rec.get("pool_address")
         if addr:
             latest[addr] = rec
-    pools = [r for r in latest.values()
-             if (r.get("age_hours") or 0) >= MIN_POOL_AGE_HOURS
-             and r.get("liquidity_usd")]
+    pools = []
+    for r in latest.values():
+        age = r.get("age_hours")
+        liq = r.get("liquidity_usd")
+        if isinstance(age, (int, float)) and not isinstance(age, bool) \
+                and math.isfinite(age) and age >= MIN_POOL_AGE_HOURS \
+                and isinstance(liq, (int, float)) and not isinstance(liq, bool) \
+                and math.isfinite(liq) and liq > 0:
+            pools.append(r)
     pools.sort(key=lambda r: r.get("tx_h24") or 0, reverse=True)
     return pools[:MAX_POOLS]
 
 
 def run_replay(client, rt: Path, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
     hour_floor = now.replace(minute=0, second=0, microsecond=0)
     instants = {h: hour_floor - timedelta(hours=h) for h in REPLAY_INSTANTS_H}
     pools = select_pools(rt)
@@ -157,19 +170,30 @@ def run_replay(client, rt: Path, now: datetime | None = None) -> dict:
     # SOL benchmark: /coins/solana/ohlcv is not on the Pro plan (404) and
     # the wrapped-SOL token OHLCV only holds ~11h, so use market_chart
     # range prices (hourly points, 9 days back) — returns only.
+    # Public keyless GeckoTerminal mode has no /coins/*/market_chart/range.
     sol_candles: list[tuple] = []
     sol_err = None
-    try:
-        mc = client.get("/coins/solana/market_chart/range", {
-            "vs_currency": "usd",
-            "from": int(now.timestamp()) - 9 * 86400,
-            "to": int(now.timestamp()),
-        })
-        sol_candles = sorted(
-            (int(ts_ms) // 1000, float(price), 0.0)
-            for ts_ms, price in (mc.get("prices") or []))
-    except Exception as e:  # benchmark is optional; never fake it
-        sol_err = str(e)
+    if getattr(client, "mode", "pro") != "public":
+        try:
+            mc = client.get("/coins/solana/market_chart/range", {
+                "vs_currency": "usd",
+                "from": int(now.timestamp()) - 9 * 86400,
+                "to": int(now.timestamp()),
+            })
+            parsed_sol = []
+            for row in (mc or {}).get("prices") or []:
+                try:
+                    if isinstance(row[0], bool) or isinstance(row[1], bool):
+                        continue
+                    ts_ms_f = float(row[0])
+                    price = float(row[1])
+                except (TypeError, ValueError, OverflowError, IndexError):
+                    continue
+                if math.isfinite(ts_ms_f) and math.isfinite(price):
+                    parsed_sol.append((int(ts_ms_f) // 1000, price, 0.0))
+            sol_candles = sorted(parsed_sol)
+        except Exception as e:  # benchmark is optional; never fake it
+            sol_err = str(e)
     sol_fwd = {}
     if sol_candles:
         # benchmark per instant, then averaged across instants
@@ -182,16 +206,31 @@ def run_replay(client, rt: Path, now: datetime | None = None) -> dict:
     entries, skipped = [], []
     for rec in pools:
         addr = rec["pool_address"]
+        name = rec.get("name") or addr
+        snap_ts = _parse_ts(rec.get("ts"))
+        age_raw = rec.get("age_hours")
         try:
-            data = client.get(f"/onchain/networks/solana/pools/{addr}/ohlcv/hour",
-                              {"aggregate": 1, "limit": 1000})
-        except Exception as e:
-            skipped.append({"name": rec["name"], "reason": f"OHLCV fetch failed: {e}"})
+            age_hours = float(age_raw) if age_raw is not None and not isinstance(age_raw, bool) else None
+        except (TypeError, ValueError):
+            age_hours = None
+        if snap_ts is None or age_hours is None or not math.isfinite(age_hours):
+            skipped.append({"name": name, "reason": "missing or invalid snapshot timestamp/age"})
             continue
-        candles = normalize_candles(
-            ((data.get("data") or {}).get("attributes") or {}).get("ohlcv_list"))
-        snap_ts = datetime.fromisoformat(rec["ts"])
-        created_at = snap_ts - timedelta(hours=rec["age_hours"])
+        try:
+            if hasattr(client, "pool_ohlcv"):
+                raw_rows, ohlcv_err = client.pool_ohlcv(addr, limit=1000)
+                if ohlcv_err and not raw_rows:
+                    skipped.append({"name": name, "reason": f"OHLCV fetch failed: {ohlcv_err}"})
+                    continue
+            else:
+                data = client.get(f"/onchain/networks/solana/pools/{addr}/ohlcv/hour",
+                                  {"aggregate": 1, "limit": 1000})
+                raw_rows = ((data or {}).get("data") or {}).get("attributes", {}).get("ohlcv_list")
+        except Exception as e:
+            skipped.append({"name": name, "reason": f"OHLCV fetch failed: {e}"})
+            continue
+        candles = normalize_candles(raw_rows)
+        created_at = snap_ts - timedelta(hours=age_hours)
         scored_any = False
         for age_h, t_replay in instants.items():
             if created_at > t_replay - timedelta(hours=24):
@@ -201,7 +240,7 @@ def run_replay(client, rt: Path, now: datetime | None = None) -> dict:
                 continue
             scored_any = True
             c = Candidate(
-                name=rec["name"], source="trending_pool", address=addr,
+                name=name, source="trending_pool", address=addr,
                 price_usd=feats["price_usd"], change_h1=feats["change_h1"],
                 change_h6=feats["change_h6"], change_h24=feats["change_h24"],
                 volume_h1=feats["volume_h1"], volume_h24=feats["volume_h24"],
@@ -211,7 +250,7 @@ def run_replay(client, rt: Path, now: datetime | None = None) -> dict:
             score_candidate(c)
             fwd72 = forward_return(candles, t_replay, 72)
             entries.append({
-                "name": rec["name"],
+                "name": name,
                 "pool_address": addr,
                 "replay_age_h": age_h,
                 "replay_instant_utc": t_replay.isoformat(),
@@ -223,7 +262,7 @@ def run_replay(client, rt: Path, now: datetime | None = None) -> dict:
                 "fwd_72h_pct": round(fwd72, 2) if fwd72 is not None else None,
             })
         if not scored_any:
-            skipped.append({"name": rec["name"],
+            skipped.append({"name": name,
                             "reason": "insufficient/stale candle history at all replay instants"})
 
     result = {

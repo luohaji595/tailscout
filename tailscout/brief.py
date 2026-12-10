@@ -13,10 +13,13 @@ click. Token names are Markdown-escaped in tables (a name containing
 
 from __future__ import annotations
 
+import re
+import urllib.parse
 from datetime import datetime, timezone
 
 GT_POOL = "https://www.geckoterminal.com/solana/pools/{addr}"
 GT_TOKEN = "https://www.geckoterminal.com/solana/tokens/{addr}"
+SOLSCAN_TOKEN = "https://solscan.io/token/{addr}"
 CG_COIN = "https://www.coingecko.com/en/coins/{cid}"
 
 
@@ -45,18 +48,27 @@ def _fmt_pct(v) -> str:
 
 
 def _esc_md(s) -> str:
-    return str(s if s is not None else "").replace("|", "\\|").replace("\n", " ")
+    """Escape Markdown/HTML control chars so untrusted names/notes cannot inject markup."""
+    text = str(s if s is not None else "")
+    text = text.replace("\r", " ").replace("\n", " ")
+    text = re.sub(r"[\x00-\x1f\x7f]+", " ", text)
+    text = text.replace("<", "&lt;").replace(">", "&gt;")
+    return re.sub(r"([\\|\[\]`])", r"\\\1", text)
 
 
 def _links(c) -> list[str]:
     """Clickable verification links for a candidate."""
     out = []
     if c.address:
-        out.append(f"pool [{c.address}]({GT_POOL.format(addr=c.address)})")
+        addr = urllib.parse.quote(str(c.address), safe="")
+        out.append(f"pool [{_esc_md(c.address)}]({GT_POOL.format(addr=addr)})")
     if c.token_address:
-        out.append(f"mint [{c.token_address}]({GT_TOKEN.format(addr=c.token_address)})")
+        taddr = urllib.parse.quote(str(c.token_address), safe="")
+        out.append(f"mint [{_esc_md(c.token_address)}]({GT_TOKEN.format(addr=taddr)})")
+        out.append(f"Solscan [{_esc_md(c.token_address)}]({SOLSCAN_TOKEN.format(addr=taddr)})")
     if c.coin_id:
-        out.append(f"CoinGecko [{c.coin_id}]({CG_COIN.format(cid=c.coin_id)})")
+        cid = urllib.parse.quote(str(c.coin_id), safe="")
+        out.append(f"CoinGecko [{_esc_md(c.coin_id)}]({CG_COIN.format(cid=cid)})")
     return out
 
 
@@ -73,27 +85,85 @@ def _auth_word(value) -> str:
 
 
 def _checks_line(c) -> str | None:
-    """One-line on-chain verification summary, when checks ran."""
+    """One-line on-chain & DeFi verification summary, when checks ran."""
     ch = c.checks or {}
     if not ch:
         return None
-    if ch.get("errors") and ch.get("mint_authority_active") is None:
+    has_defi = (
+        ch.get("exit_checked")
+        or ch.get("exit_price_impact_pct") is not None
+        or ch.get("roundtrip_retention_pct") is not None
+        or ch.get("lp_locked_pct") is not None
+        or bool(ch.get("rugcheck_risks"))
+    )
+    if (ch.get("errors") and ch.get("mint_authority_active") is None
+            and ch.get("gt_score") is None and not has_defi):
         return "On-chain checks: unavailable this run (" + \
-            "; ".join(str(e) for e in ch["errors"][:2]) + ")"
+            "; ".join(_esc_md(e) for e in ch["errors"][:2]) + ")"
+
+    auth_src = ch.get("authority_source")
+    if auth_src == "solana_rpc":
+        src_label = "Solana JSON-RPC"
+    elif auth_src == "coingecko_token_info":
+        src_label = "CoinGecko token info"
+    else:
+        src_label = "source unknown"
+
     share = ch.get("top10_share")
     if share is None:
         share = ch.get("cg_top10_share")
-    parts = [
+    parts = []
+    if ch.get("slot") is not None:
+        parts.append(f"slot {ch['slot']}")
+    parts.extend([
         f"mint authority {_auth_word(ch.get('mint_authority_active'))}",
         f"freeze authority {_auth_word(ch.get('freeze_authority_active'))}",
         f"top-10 holders {'—' if share is None else format(share, '.0%')}",
-    ]
+    ])
     if ch.get("token2022"):
-        parts.append("Token-2022" + (
-            f" ({', '.join(ch.get('extensions') or [])})" if ch.get("extensions") else ""))
+        exts = [_esc_md(x) for x in (ch.get("extensions") or [])]
+        parts.append("Token-2022" + (f" ({', '.join(exts)})" if exts else ""))
     if ch.get("gt_score") is not None:
         parts.append(f"GT score {ch['gt_score']:.0f}/100")
-    return "On-chain (Solana RPC + CoinGecko token info): " + " · ".join(parts)
+
+    imp = ch.get("exit_price_impact_pct")
+    ret = ch.get("roundtrip_retention_pct")
+    if ch.get("exit_checked") or imp is not None or ret is not None:
+        if ch.get("exit_routable") is False:
+            parts.append("Jupiter exit: no route")
+        else:
+            jup_bits = []
+            if imp is not None:
+                jup_bits.append(f"impact {imp:.2f}%")
+            if ret is not None:
+                jup_bits.append(f"retention {ret:.1f}%")
+            if jup_bits:
+                parts.append("Jupiter exit " + ", ".join(jup_bits))
+            elif ch.get("exit_routable"):
+                parts.append("Jupiter exit routable")
+
+    lp_locked = ch.get("lp_locked_pct")
+    risks = ch.get("rugcheck_risks") or []
+    top_risk = None
+    if risks:
+        danger = next(
+            (r for r in risks if isinstance(r, dict)
+             and str(r.get("level", "")).lower() == "danger" and r.get("name")),
+            None,
+        )
+        pick = danger or risks[0]
+        if isinstance(pick, dict):
+            top_risk = pick.get("name")
+        elif isinstance(pick, str):
+            top_risk = pick
+    if lp_locked is not None and top_risk:
+        parts.append(f"RugCheck LP locked {lp_locked:.1f}% (top risk: {_esc_md(top_risk)})")
+    elif lp_locked is not None:
+        parts.append(f"RugCheck LP locked {lp_locked:.1f}%")
+    elif top_risk:
+        parts.append(f"RugCheck risk: {_esc_md(top_risk)}")
+
+    return f"On-chain ({src_label}): " + " · ".join(parts)
 
 
 def render_brief(candidates, sol: dict, source_errors: dict,
@@ -127,7 +197,7 @@ def render_brief(candidates, sol: dict, source_errors: dict,
                  f"(trending pools, new pools, megafilter, long-tail Solana-ecosystem markets) · "
                  f"**{len(clean)} unflagged · {len(flagged)} flagged**")
     if source_errors:
-        degraded = ", ".join(f"{k} ({v})" for k, v in source_errors.items())
+        degraded = ", ".join(f"{_esc_md(k)} ({_esc_md(v)})" for k, v in source_errors.items())
         lines.append(f"**Degraded sources this run:** {degraded} — results are partial.")
     lines.append("")
 
@@ -189,17 +259,20 @@ def render_brief(candidates, sol: dict, source_errors: dict,
     if notes and notes.get("notes"):
         lines.append("## Analyst notes")
         lines.append("")
-        src = f"_Mode: {notes.get('mode', '—')} · generated {notes.get('generated_at') or '—'}"
+        src = (
+            f"_Mode: {_esc_md(notes.get('mode', '—'))} · "
+            f"generated {_esc_md(notes.get('generated_at') or '—')}"
+        )
         if notes.get("source_scan_id"):
-            src += f" · source scan {notes['source_scan_id']}"
+            src += f" · source scan {_esc_md(notes['source_scan_id'])}"
         if notes.get("source_generated_at"):
-            src += f" · notes written {notes['source_generated_at']}"
+            src += f" · notes written {_esc_md(notes['source_generated_at'])}"
         lines.append(src + "_")
         lines.append("")
         for n in notes["notes"]:
-            lines.append(f"**{_esc_md(n.get('name'))}** — {n.get('text')}")
+            lines.append(f"**{_esc_md(n.get('name'))}** — {_esc_md(n.get('text'))}")
             for cit in n.get("citations") or []:
-                lines.append(f"  - source: {cit}")
+                lines.append(f"  - source: {_esc_md(cit)}")
             lines.append("")
 
     lines.append("## Risk alerts")
@@ -215,7 +288,7 @@ def render_brief(candidates, sol: dict, source_errors: dict,
             f"volume {_fmt_big(c.volume_h24)} · liquidity {_fmt_big(c.liquidity_usd)}"
         )
         for code, reason in c.flags:
-            lines.append(f"- **{code}:** {reason}")
+            lines.append(f"- **{_esc_md(code)}:** {_esc_md(reason)}")
         chk = _checks_line(c)
         if chk:
             lines.append(f"- {chk}")
@@ -230,13 +303,19 @@ def render_brief(candidates, sol: dict, source_errors: dict,
     lines.append("|---|---|---|---|---|---|---|---|---|")
     for i, c in enumerate(ranked, start=1):
         codes = ", ".join(code for code, _ in c.flags) or "—"
-        link = ""
+        link_bits = []
         if c.address:
-            link = f"[pool]({GT_POOL.format(addr=c.address)})"
-        elif c.token_address:
-            link = f"[mint]({GT_TOKEN.format(addr=c.token_address)})"
-        elif c.coin_id:
-            link = f"[CG]({CG_COIN.format(cid=c.coin_id)})"
+            addr = urllib.parse.quote(str(c.address), safe="")
+            link_bits.append(f"[pool]({GT_POOL.format(addr=addr)})")
+        if c.token_address:
+            taddr = urllib.parse.quote(str(c.token_address), safe="")
+            if not c.address:
+                link_bits.append(f"[mint]({GT_TOKEN.format(addr=taddr)})")
+            link_bits.append(f"[Solscan]({SOLSCAN_TOKEN.format(addr=taddr)})")
+        elif not c.address and c.coin_id:
+            cid = urllib.parse.quote(str(c.coin_id), safe="")
+            link_bits.append(f"[CG]({CG_COIN.format(cid=cid)})")
+        link = " · ".join(link_bits)
         lines.append(
             f"| {i} | {_esc_md(c.name)} | {_fmt_usd(c.price_usd)} | {_fmt_pct(c.change_h24)} | "
             f"{_fmt_big(c.volume_h24)} | {_fmt_big(c.liquidity_usd)} | {c.score} | {codes} | {link} |"

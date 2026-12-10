@@ -7,7 +7,7 @@ that answers the only questions that matter:
 
   - Did the pools we risk-flagged actually fall?      (flag hit rate)
   - Did unflagged pools do better than flagged ones? (flag separation)
-  - Did our high scores (>= 75) beat just holding SOL over the same
+  - Did our high scores (>= HIGH_SCORE) beat just holding SOL over the same
     window?                                            (excess vs benchmark)
 
 Honesty rules, enforced in code:
@@ -40,6 +40,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .archive import load_snapshots
+from .model import _parse_ts
 from .scoring import HIGH_SCORE  # single source of truth (scoring.py)
 
 HORIZONS = (24, 72)
@@ -66,13 +67,6 @@ def load_evaluations(rt: Path) -> list[dict]:
     return out
 
 
-def _parse_ts(value: str) -> datetime | None:
-    try:
-        return datetime.fromisoformat(value)
-    except (TypeError, ValueError):
-        return None
-
-
 def _chunks(items: list, size: int):
     for i in range(0, len(items), size):
         yield items[i:i + size]
@@ -82,6 +76,8 @@ def run_due_evaluations(client, rt: Path, now: datetime | None = None) -> dict:
     """Evaluate every snapshot entry that crossed a horizon and has not
     been evaluated yet. Returns counts {evaluated, vanished, skipped}."""
     now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
     snapshots = load_snapshots(rt)
     done = {(e["key"], e["snapshot_ts"], e["horizon_h"])
             for e in load_evaluations(rt)}
@@ -93,9 +89,10 @@ def run_due_evaluations(client, rt: Path, now: datetime | None = None) -> dict:
     earliest: dict[tuple, dict] = {}
     for s in snapshots:
         ts = _parse_ts(s.get("ts", ""))
-        if ts is None:
+        key = s.get("key")
+        if ts is None or not key:
             continue
-        slot = (s["key"], ts.date().isoformat())
+        slot = (key, ts.astimezone(timezone.utc).date().isoformat())
         if slot not in earliest or ts < _parse_ts(earliest[slot]["ts"]):
             earliest[slot] = s
 
@@ -200,7 +197,7 @@ def _dedupe_evaluations(evaluations: list[dict]) -> list[dict]:
     best: dict[tuple, dict] = {}
     for e in evaluations:
         ts = _parse_ts(e.get("snapshot_ts", ""))
-        day = ts.date().isoformat() if ts else "?"
+        day = ts.astimezone(timezone.utc).date().isoformat() if ts else "?"
         slot = (e["key"], day, e["horizon_h"])
         if slot not in best or (ts and _parse_ts(best[slot]["snapshot_ts"]) \
                                 and ts < _parse_ts(best[slot]["snapshot_ts"])):
@@ -237,6 +234,8 @@ def _excess_vs_sol(entries: list[dict]) -> float | None:
 
 def build_report_data(rt: Path, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
     evaluations = _dedupe_evaluations(load_evaluations(rt))
     snapshots = load_snapshots(rt)
     first_ts = None
@@ -265,11 +264,21 @@ def build_report_data(rt: Path, now: datetime | None = None) -> dict:
         sol_sample = [e["sol_return_pct"] for e in evs
                       if e["status"] == "ok"
                       and e.get("sol_return_pct") is not None]
+        high_sol_sample = [e["sol_return_pct"] for e in high
+                           if e.get("status") == "ok"
+                           and e.get("return_pct") is not None
+                           and e.get("sol_return_pct") is not None]
         horizons[str(h)] = {
             "flagged": _cohort_stats(flagged, vanished_as_hit=True),
             "unflagged": _cohort_stats(unflagged),
-            "high_score": {**_cohort_stats(high),
-                           "excess_vs_sol_pct": _excess_vs_sol(high)},
+            "high_score": {
+                **_cohort_stats(high),
+                "excess_vs_sol_pct": _excess_vs_sol(high),
+                "sol_mean_return_pct": (
+                    round(statistics.mean(high_sol_sample), 2)
+                    if high_sol_sample else None
+                ),
+            },
             "per_flag": per_flag,
             "sol_mean_return_pct": (
                 round(statistics.mean(sol_sample), 2) if sol_sample else None
@@ -349,13 +358,23 @@ def render_report(data: dict) -> str:
             "",
         ]
         hit = hz["flagged"]["pct_down"]
+        high_sol = hz["high_score"].get("sol_mean_return_pct")
+        if high_sol is None:
+            high_sol = hz.get("sol_mean_return_pct")
         if hit is not None:
             lines.append(
                 f"**Flag hit rate: {hit:.0f}%** of flagged pools were "
                 f"down after {h}h (vanished pools count as hits at −100%). "
                 f"High-score excess vs simply holding SOL: "
                 f"**{_fmt(hz['high_score']['excess_vs_sol_pct'], '% pts')}** "
-                f"(SOL itself averaged {_fmt(hz['sol_mean_return_pct'])} over "
+                f"(SOL itself averaged {_fmt(high_sol)} over "
+                "the same windows).")
+            lines.append("")
+        elif hz["high_score"].get("excess_vs_sol_pct") is not None:
+            lines.append(
+                f"High-score excess vs simply holding SOL: "
+                f"**{_fmt(hz['high_score']['excess_vs_sol_pct'], '% pts')}** "
+                f"(SOL itself averaged {_fmt(high_sol)} over "
                 "the same windows).")
             lines.append("")
         if hz["per_flag"]:

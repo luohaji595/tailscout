@@ -10,6 +10,8 @@ between them is machine-owned and must never be edited by hand.
 
 from __future__ import annotations
 
+import os
+import tempfile
 from pathlib import Path
 
 from .reportcard import build_report_data
@@ -22,6 +24,11 @@ def _fmt(value, suffix="%"):
     return "—" if value is None else f"{value:+.1f}{suffix}"
 
 
+def _pct_down_cell(cohort: dict) -> str:
+    val = cohort.get("pct_down")
+    return "—" if val is None else f"{val:.0f}%"
+
+
 def render_block(rt: Path) -> str:
     data = build_report_data(rt)
     lines = [
@@ -30,9 +37,30 @@ def render_block(rt: Path) -> str:
         f"archived since {data['first_snapshot_at'] or '—'} · "
         f"{data['evaluations_total']} matured evaluations graded so far.",
     ]
+    hz24 = (data.get("horizons") or {}).get("24") or {}
+    if (hz24.get("flagged") or {}).get("n_total", 0) > 0 or (hz24.get("unflagged") or {}).get("n_total", 0) > 0:
+        hit = (hz24.get("flagged") or {}).get("pct_down")
+        hs = hz24.get("high_score") or {}
+        high_sol = hs.get("sol_mean_return_pct")
+        if high_sol is None:
+            high_sol = hz24.get("sol_mean_return_pct")
+        parts = []
+        if hit is not None:
+            parts.append(f"24h flag hit rate: {hit:.0f}%")
+        if hs.get("excess_vs_sol_pct") is not None:
+            parts.append(
+                f"high-score excess vs SOL: {_fmt(hs['excess_vs_sol_pct'], '% pts')} "
+                f"(SOL {_fmt(high_sol)})"
+            )
+        if parts:
+            lines.append("**Matured 24h record:** " + " · ".join(parts))
     replay = data.get("replay")
     if replay and replay.get("summary"):
         s = replay["summary"]
+        f24 = s.get("flagged_24h") or {}
+        f72 = s.get("flagged_72h") or {}
+        c24 = s.get("clean_24h") or {}
+        c72 = s.get("clean_72h") or {}
         sol = replay.get("sol_forward_pct") or {}
         lines += [
             "",
@@ -42,12 +70,10 @@ def render_block(rt: Path) -> str:
             "",
             "| Cohort at replay | n (+24h) | mean +24h | went down | mean +72h |",
             "|---|---|---|---|---|",
-            f"| 🚩 Flagged | {s['flagged_24h']['n']} | {_fmt(s['flagged_24h']['mean_pct'])} | "
-            f"{'—' if s['flagged_24h']['pct_down'] is None else format(s['flagged_24h']['pct_down'], '.0f') + '%'} | "
-            f"{_fmt(s['flagged_72h']['mean_pct'])} |",
-            f"| Clean | {s['clean_24h']['n']} | {_fmt(s['clean_24h']['mean_pct'])} | "
-            f"{'—' if s['clean_24h']['pct_down'] is None else format(s['clean_24h']['pct_down'], '.0f') + '%'} | "
-            f"{_fmt(s['clean_72h']['mean_pct'])} |",
+            f"| 🚩 Flagged | {f24.get('n', 0)} | {_fmt(f24.get('mean_pct'))} | "
+            f"{_pct_down_cell(f24)} | {_fmt(f72.get('mean_pct'))} |",
+            f"| Clean | {c24.get('n', 0)} | {_fmt(c24.get('mean_pct'))} | "
+            f"{_pct_down_cell(c24)} | {_fmt(c72.get('mean_pct'))} |",
         ]
     lines.append(END)
     return "\n".join(lines)
@@ -61,15 +87,33 @@ def sync_readme(readme_path: Path, rt: Path) -> bool:
         text = readme_path.read_text(encoding="utf-8")
     except OSError:
         return False
-    if BEGIN not in text or END not in text:
+    begin_idx = text.find(BEGIN)
+    if begin_idx == -1:
         return False
-    head, _, rest = text.partition(BEGIN)
-    _, _, tail = rest.partition(END)
+    end_idx = text.find(END, begin_idx + len(BEGIN))
+    if end_idx == -1:
+        return False
     block = render_block(rt)
-    new_text = head + block + tail
+    new_text = text[:begin_idx] + block + text[end_idx + len(END):]
     if new_text == text:
         return True
-    tmp = readme_path.with_name(readme_path.name + ".tmp")
-    tmp.write_text(new_text, encoding="utf-8")
-    tmp.replace(readme_path)
+    tmp_path: str | None = None
+    try:
+        fd, tmp_path = tempfile.mkstemp(
+            dir=str(readme_path.parent),
+            prefix=readme_path.name + ".",
+            suffix=".tmp",
+        )
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(new_text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, readme_path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
     return True
