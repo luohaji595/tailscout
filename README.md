@@ -107,8 +107,8 @@ AUTONOMOUS AGENT (7 local tools + tc-XX trace) ──► external > LLM (OpenAI/
 
 | Cohort at replay | n (+24h) | mean +24h | went down | mean +72h |
 |---|---|---|---|---|
-| 🚩 Flagged | 22 | -0.9% | 68% | +3.8% |
-| Clean | 44 | +7.2% | 43% | +82.0% |
+| 🚩 Flagged | 22 | -0.9% | 68% | +4.5% |
+| Clean | 44 | +7.2% | 43% | +82.7% |
 <!-- /AUTO:NUMBERS -->
 
 ![TailScout Live Graded 24h Report Card & Replay](docs/screenshot-reportcard.png)
