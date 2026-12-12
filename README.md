@@ -103,12 +103,12 @@ AUTONOMOUS AGENT (7 local tools + tc-XX trace) ──► external > LLM (OpenAI/
 **Live record:** 119 snapshot entries archived since 2026-12-10T03:53:43.462800+00:00 · 85 matured evaluations graded so far.
 **Matured 24h record:** 24h flag hit rate: 65% · high-score excess vs SOL: +410.1% pts (SOL -4.2%)
 
-**Replay backtest (latest run):** 30 (pool, instant) pairs across 10 pools · SOL same windows: +24h — · +72h —
+**Replay backtest (latest run):** 66 (pool, instant) pairs across 23 pools · SOL same windows: +24h -0.3% · +72h -2.0%
 
 | Cohort at replay | n (+24h) | mean +24h | went down | mean +72h |
 |---|---|---|---|---|
-| 🚩 Flagged | 5 | +33.9% | 60% | +145.0% |
-| Clean | 25 | +6.9% | 24% | +15.4% |
+| 🚩 Flagged | 22 | -0.9% | 68% | +3.8% |
+| Clean | 44 | +7.2% | 43% | +82.0% |
 <!-- /AUTO:NUMBERS -->
 
 ![TailScout Live Graded 24h Report Card & Replay](docs/screenshot-reportcard.png)
