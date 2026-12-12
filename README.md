@@ -4,7 +4,7 @@ TailScout scans Solana's long tail, scores every candidate with a transparent 10
 
 - **Live Dashboard (GitHub Pages):** [luohaji595.github.io/tailscout](https://luohaji595.github.io/tailscout/) · **Interactive Demo Mode:** [?demo=1 Preview](https://luohaji595.github.io/tailscout/?demo=1)
 - **Live Sample Brief:** [briefs/sample-brief.md](briefs/sample-brief.md)
-- **Demo Video:** [Watch Demo Video (MP4)](docs/demo.mp4)
+- **Demo Video:** [Watch Demo Video (YouTube)](https://youtu.be/yum8MwXxpLs)
 
 ![TailScout Demo](docs/demo.gif)
 
