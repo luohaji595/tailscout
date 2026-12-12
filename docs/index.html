@@ -580,18 +580,14 @@ first): they carry a token address and can pass on-chain verification.</p>
 <section>
 <h2>📇 Report Card — the agent, graded</h2>
 <div class="card">
-<p><strong>Accumulating evidence.</strong> The live report card grades every
-snapshot 24h and 72h later by re-pricing the exact pools. No snapshot has
-matured yet, so there is nothing honest to grade — and this page will not
-invent numbers.</p>
-<ul>
-<li>Snapshot entries archived: <strong>119</strong>
-across <strong>3</strong> scan round(s)</li>
-<li>First snapshot: 2026-12-10T03:53:43.462800+00:00</li>
-<li>First 24h reconciliation matures: <strong>2026-12-11T03:53:43.462800+00:00 UTC</strong></li>
-</ul>
-<p class="muted">Until then, the replay backtest below is the only performance
-evidence — and it is labelled as historical replay, not live track record.</p>
+<p>Every call the agent has made, re-priced and graded (one call per pool
+per UTC day — the scan cycle never votes twice). In the flagged cohort a
+vanished pool counts as a hit at −100% and is also disclosed in its own
+column; in clean cohorts vanished pools are disclosed and excluded.</p>
+<div class="table-wrap">
+<table><tr><th>Cohort</th><th>n priced</th><th>vanished</th><th>mean return</th><th>went down</th><th>vs SOL</th></tr>
+<tr><td>24h · 🚩 Flagged</td><td>72</td><td>0</td><td><span class="neg">-27.9%</span></td><td>65%</td><td>SOL <span class="neg">-4.7%</span></td></tr><tr><td>24h · Clean</td><td>13</td><td>0</td><td><span class="pos">+54.0%</span></td><td>85%</td><td>SOL <span class="neg">-4.7%</span></td></tr><tr><td>24h · ⭐ High score ≥58 (clean)</td><td>2</td><td>0</td><td><span class="pos">+405.9%</span></td><td>50%</td><td><span class="pos">+410.1%</span> (SOL <span class="neg">-4.2%</span>)</td></tr><tr><td>72h · 🚩 Flagged</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td></tr><tr><td>72h · Clean</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td></tr><tr><td>72h · ⭐ High score ≥58 (clean)</td><td>0</td><td>0</td><td>—</td><td>—</td><td>—</td></tr></table>
+</div>
 </div>
 </section>
 
@@ -622,7 +618,7 @@ Full methodology in the repo README.</p>
 </div>
 </section>
 
-<p class="muted">Generated 2026-12-10T09:56:47.064266+00:00 UTC by TailScout ·
+<p class="muted">Generated 2026-12-12T02:00:32.063498+00:00 UTC by TailScout ·
 <a href="https://github.com/luohaji595/tailscout" target="_blank" rel="noopener">github.com/luohaji595/tailscout</a></p>
 <p class="muted">Data: <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> API ·
 pool data via <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> ·

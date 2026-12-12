@@ -100,7 +100,8 @@ AUTONOMOUS AGENT (7 local tools + tc-XX trace) ──► external > LLM (OpenAI/
 ## Live Report Card & Replay
 
 <!-- AUTO:NUMBERS -->
-**Live record:** 119 snapshot entries archived since 2026-12-10T03:53:43.462800+00:00 · 0 matured evaluations graded so far.
+**Live record:** 119 snapshot entries archived since 2026-12-10T03:53:43.462800+00:00 · 85 matured evaluations graded so far.
+**Matured 24h record:** 24h flag hit rate: 65% · high-score excess vs SOL: +410.1% pts (SOL -4.2%)
 
 **Replay backtest (latest run):** 30 (pool, instant) pairs across 10 pools · SOL same windows: +24h — · +72h —
 
@@ -109,6 +110,8 @@ AUTONOMOUS AGENT (7 local tools + tc-XX trace) ──► external > LLM (OpenAI/
 | 🚩 Flagged | 5 | +33.9% | 60% | +145.0% |
 | Clean | 25 | +6.9% | 24% | +15.4% |
 <!-- /AUTO:NUMBERS -->
+
+![TailScout Live Graded 24h Report Card & Replay](docs/screenshot-reportcard.png)
 
 ## Run it
 
@@ -167,7 +170,7 @@ tailscout/
   dashboard.py             Self-contained HTML dashboard, Live Mint Inspector, Blink Preview & Agent Trace
   readme_sync.py           Atomic sync of README AUTO:NUMBERS block with reportcard data
 tests/                     121 unit & integration tests (test_scoring, test_replay_dashboard, test_v2..test_v5)
-docs/                      GitHub Pages dashboard (index.html), 4 real screenshots, demo.mp4 & demo.gif
+docs/                      GitHub Pages dashboard (index.html), 5 real screenshots, demo.mp4 & demo.gif
 briefs/sample-brief.md     Real live brief generated via `--public` scan
 ```
 
